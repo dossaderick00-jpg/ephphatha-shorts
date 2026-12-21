@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>EPHPHATHA SHORTS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+header{height:65px;background:#111;border-bottom:1px solid #292929;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:10}
+.logo{font-size:21px;font-weight:900;color:#ff303b;letter-spacing:1px}
+.logo span{color:white}
+header button,.action{background:none;color:white;border:0;cursor:pointer;font-size:15px}
+.layout{display:grid;grid-template-columns:220px 1fr 260px;max-width:1250px;margin:auto;gap:20px;padding:20px}
+nav{position:sticky;top:85px;height:max-content}
+nav button{display:block;width:100%;text-align:left;padding:16px;border:0;border-radius:10px;background:none;color:white;font-size:16px;cursor:pointer}
+nav button:hover,nav button.active{background:#292929;color:#ff454f}
+main{min-width:0}
+h2{font-size:20px}
+.feed{max-width:520px;margin:auto}
+.video-card{height:min(690px,75vh);min-height:430px;background:#171717;border:1px solid #333;border-radius:15px;overflow:hidden;position:relative;margin-bottom:20px}
+.video-card video{width:100%;height:100%;object-fit:cover;background:#111}
+.video-placeholder{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#aaa;text-align:center;padding:25px}
+.video-placeholder strong{font-size:27px;color:white}
+.video-placeholder p{line-height:1.6}
+.video-info{position:absolute;bottom:0;left:0;right:65px;padding:45px 15px 17px;background:linear-gradient(transparent,rgba(0,0,0,.9));pointer-events:none}
+.video-info h3{margin:0 0 8px}
+.video-info p{font-size:14px;margin:0}
+.actions{position:absolute;right:10px;bottom:85px;display:flex;flex-direction:column;gap:20px}
+.action{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:23px;text-shadow:0 2px 4px #000}
+.action small{font-size:11px}
+.action.liked{color:#ff3548}
+.right-panel{position:sticky;top:85px;height:max-content}
+.panel{background:#171717;padding:17px;border-radius:13px;margin-bottom:15px}
+.panel h3{margin-top:0}
+.ad{border:1px dashed #777;border-radius:9px;text-align:center;padding:28px 10px;color:#aaa;font-size:13px}
+.primary{background:#ff303b;color:white;border:0;border-radius:8px;padding:12px 17px;cursor:pointer;font-weight:bold}
+input,textarea{background:#222;color:white;border:1px solid #444;padding:12px;border-radius:8px;width:100%;margin:8px 0}
+#upload{display:none}
+#uploadPage{display:none;max-width:520px;margin:25px auto;background:#171717;padding:22px;border-radius:13px}
+#otherPage{display:none;max-width:520px;margin:25px auto;background:#171717;padding:25px;border-radius:13px}
+footer{text-align:center;color:#777;padding:25px;font-size:12px}
+@media(max-width:850px){
+.layout{display:block;padding:10px}
+nav{position:fixed;bottom:0;top:auto;left:0;right:0;height:62px;background:#111;display:flex;justify-content:space-around;z-index:20;border-top:1px solid #333}
+nav button{padding:8px 2px;text-align:center;font-size:11px;flex:1}
+.right-panel{display:none}
+header{padding:0 12px}
+.feed{max-width:520px}
+.video-card{height:calc(100dvh - 145px);min-height:420px;border-radius:10px}
+footer{padding-bottom:80px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">EPHPHATHA <span>SHORTS</span></div>
+ <button onclick="showPage('profile')">👤 Mon profil</button>
+</header>
+
+<div class="layout">
+<nav>
+ <button class="active" onclick="showPage('home',this)">🏠 Accueil</button>
+ <button onclick="showPage('discover',this)">🔎 Découvrir</button>
+ <button onclick="showPage('upload',this)">➕ Publier</button>
+ <button onclick="showPage('live',this)">🔴 LIVE</button>
+ <button onclick="showPage('profile',this)">👤 Profil</button>
+</nav>
+
+<main>
+<section id="home">
+ <h2>Pour toi <span style="color:#ff3548">●</span></h2>
+ <div class="feed" id="feed">
+  <article class="video-card">
+   <div class="video-placeholder">
+    <strong>EPHPHATHA SHORTS</strong>
+    <p>Le monde des vidéos courtes.<br>Publie ta première vidéo pour commencer !</p>
+    <button class="primary" onclick="showPage('upload')">＋ Publier une vidéo</button>
+   </div>
+   <div class="video-info">
+    <h3>@ephphatha_shorts</h3>
+    <p>Bienvenue sur notre plateforme ! ❤️</p>
+   </div>
+   <div class="actions">
+    <button class="action" onclick="like(this)">♡<small>J'aime</small></button>
+    <button class="action" onclick="comment()">💬<small>Commenter</small></button>
+    <button class="action" onclick="share()">↗<small>Partager</small></button>
+   </div>
+  </article>
+ </div>
+</section>
+
+<section id="uploadPage">
+ <h2>➕ Publier une vidéo</h2>
+ <p>Sélectionne une vidéo depuis ton ordinateur ou ton téléphone.</p>
+ <input type="file" id="videoFile" accept="video/*">
+ <textarea id="description" placeholder="Écris une description pour ta vidéo..."></textarea>
+ <button class="primary" onclick="publish()">Publier maintenant</button>
+ <p style="color:#aaa;font-size:12px">Cette première version affiche les vidéos localement sur cet appareil. La publication publique sera ajoutée avec notre base de données.</p>
+</section>
+
+<section id="otherPage">
+ <h2 id="pageTitle">Découvrir</h2>
+ <div id="pageContent"></div>
+</section>
+</main>
+
+<aside class="right-panel">
+ <div class="panel">
+  <h3>Bienvenue !</h3>
+  <p>Découvre, partage et fais connaître tes vidéos.</p>
+  <button class="primary" onclick="showPage('upload')">Publier une vidéo</button>
+ </div>
+ <div class="panel">
+  <h3>Publicité</h3>
+  <div class="ad">Espace réservé aux futures annonces publicitaires</div>
+ </div>
+ <div class="panel">
+  <h3>EPHPHATHA SHORTS</h3>
+  <p style="color:#aaa;font-size:13px">Le monde des vidéos courtes.</p>
+ </div>
+</aside>
+</div>
+
+<footer>© 2026 EPHPHATHA SHORTS — Tous droits réservés.</footer>
+
+<script>
+function showPage(page,button){
+ document.getElementById('home').style.display='none';
+ document.getElementById('uploadPage').style.display='none';
+ document.getElementById('otherPage').style.display='none';
+ if(page==='home') document.getElementById('home').style.display='block';
+ else if(page==='upload') document.getElementById('uploadPage').style.display='block';
+ else{
+  document.getElementById('otherPage').style.display='block';
+  const titles={
+   discover:'🔎 Découvrir',
+   live:'🔴 LIVE',
+   profile:'👤 Mon profil'
+  };
+  document.getElementById('pageTitle').textContent=titles[page]||page;
+  document.getElementById('pageContent').innerHTML=
+   page==='live'
+   ? '<p>Les directs seront bientôt disponibles sur EPHPHATHA SHORTS.</p>'
+   : page==='profile'
+   ? '<p>Ton espace personnel sera disponible après la création des comptes utilisateurs.</p>'
+   : '<p>Découvre bientôt les vidéos et les créateurs de notre communauté.</p>';
+ }
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ if(button)button.classList.add('active');
+}
+function like(button){
+ button.classList.toggle('liked');
+ button.innerHTML=button.classList.contains('liked')?'♥<small>J’aime</small>':'♡<small>J’aime</small>';
+}
+function comment(){
+ const value=prompt('Écris ton commentaire :');
+ if(value)alert('Commentaire de démonstration : '+value);
+}
+function share(){
+ if(navigator.share){
+  navigator.share({title:'EPHPHATHA SHORTS',text:'Découvre EPHPHATHA SHORTS !',url:location.href});
+ }else{
+  navigator.clipboard.writeText(location.href).then(()=>alert('Lien copié !')).catch(()=>alert(location.href));
+ }
+}
+function publish(){
+ const file=document.getElementById('videoFile').files[0];
+ const description=document.getElementById('description').value;
+ if(!file){alert('Choisis d’abord une vidéo.');return;}
+ if(!file.type.startsWith('video/')){alert('Choisis un fichier vidéo.');return;}
+ const url=URL.createObjectURL(file);
+ const card=document.createElement('article');
+ card.className='video-card';
+ const video=document.createElement('video');
+ video.src=url;
+ video.controls=true;
+ video.autoplay=true;
+ video.loop=true;
+ video.playsInline=true;
+ const info=document.createElement('div');
+ info.className='video-info';
+ const heading=document.createElement('h3');
+ heading.textContent='@mon_compte';
+ const caption=document.createElement('p');
+ caption.textContent=description;
+ info.append(heading,caption);
+ const actions=document.createElement('div');
+ actions.className='actions';
+ actions.innerHTML='<button class="action" onclick="like(this)">♡<small>J’aime</small></button><button class="action" onclick="comment()">💬<small>Commenter</small></button><button class="action" onclick="share()">↗<small>Partager</small></button>';
+ card.append(video,info,actions);
+ document.getElementById('feed').prepend(card);
+ document.getElementById('videoFile').value='';
+ document.getElementById('description').value='';
+ showPage('home');
+ alert('Vidéo ajoutée à cet aperçu ! Elle n’est pas encore publiée sur Internet.');
+}
+</script>
+</body>
+</html>
