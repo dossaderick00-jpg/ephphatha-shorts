@@ -209,6 +209,7 @@ async function submitAuth() {
       if (error) throw error;
       setStatus('authStatus','Connexion réussie !');
       await refreshSession();
+      await saveProfile(currentUser);
       showPage('home');
       await loadVideos();
     }
@@ -233,7 +234,7 @@ function updateHeader() {
   document.getElementById('profileButton').textContent = currentUser ? '👤 ' + (currentUser.user_metadata?.username || currentUser.email.split('@')[0]) : '👤 Connexion';
   document.getElementById('welcomeText').textContent = currentUser ? 'Connecté : ' + currentUser.email : 'Découvre, partage et fais connaître tes vidéos.';
   document.getElementById('sideAuthButton').textContent = currentUser ? 'Se déconnecter' : 'Connexion / Inscription';
-  document.getElementById('sideAuthButton').onclick = currentUser ? signOut : () => showAuth('signup');
+  document.getElementById('sideAuthButton').onclick = currentUser ? () => signOut() : () => showAuth('signup');
 }
 async function signOut() {
   const {error} = await supabaseClient.auth.signOut();
@@ -247,13 +248,13 @@ async function renderOtherPage(page) {
     content.innerHTML = '<p>Les directs seront bientôt disponibles sur EPHPHATHA SHORTS. La diffusion LIVE nécessitera une infrastructure dédiée.</p>';
   } else if (page === 'profile') {
     if (!currentUser) {
-      content.innerHTML = '<p>Connecte-toi ou crée un compte pour accéder à ton profil.</p><button class="primary" onclick="showAuth(\\'signup\\')">Créer un compte</button> <button class="secondary" onclick="showAuth(\\'login\\')">Se connecter</button>';
+      content.innerHTML = '<p>Connecte-toi ou crée un compte pour accéder à ton profil.</p><button class="primary" onclick="showAuth(\'signup\')">Créer un compte</button> <button class="secondary" onclick="showAuth(\'login\')">Se connecter</button>';
     } else {
       const {data:profile} = await supabaseClient.from('profiles').select('*').eq('id',currentUser.id).maybeSingle();
       content.innerHTML = `<p><strong>${escapeHtml(profile?.username || currentUser.email.split('@')[0])}</strong></p><p class="muted">${escapeHtml(currentUser.email)}</p><p>${escapeHtml(profile?.bio || 'Aucune biographie pour le moment.')}</p><button class="secondary" onclick="signOut()">Se déconnecter</button>`;
     }
   } else {
-    content.innerHTML = '<p>Découvre les vidéos et les créateurs de notre communauté dans le fil d’accueil.</p><button class="primary" onclick="showPage(\\'home\\')">Voir les vidéos</button>';
+    content.innerHTML = '<p>Découvre les vidéos et les créateurs de notre communauté dans le fil d’accueil.</p><button class="primary" onclick="showPage(\'home\')">Voir les vidéos</button>';
   }
 }
 async function loadVideos() {
@@ -267,7 +268,7 @@ async function loadVideos() {
   }
   loadedVideos = videos || [];
   if (!loadedVideos.length) {
-    feed.innerHTML = '<article class="video-card"><div class="video-placeholder"><strong>EPHPHATHA SHORTS</strong><p>Aucune vidéo publiée pour le moment.<br>Sois le premier à partager une vidéo !</p><button class="primary" onclick="showPage(\\'upload\\')">＋ Publier une vidéo</button></div></article>';
+    feed.innerHTML = '<article class="video-card"><div class="video-placeholder"><strong>EPHPHATHA SHORTS</strong><p>Aucune vidéo publiée pour le moment.<br>Sois le premier à partager une vidéo !</p><button class="primary" onclick="showPage(\'upload\')">＋ Publier une vidéo</button></div></article>';
     return;
   }
   const userIds = [...new Set(loadedVideos.map(v=>v.user_id).filter(Boolean))];
