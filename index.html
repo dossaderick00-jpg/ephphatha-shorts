@@ -494,8 +494,17 @@ function makeVideoCard(v,username){
   video.preload='metadata';
   video.muted=true;
 
-  video.addEventListener('play',()=>recordView(v.id),{once:true});
+video.addEventListener('play',()=>{
+  startViewTimer(video,v.id);
+});
 
+video.addEventListener('pause',()=>{
+  stopViewTimer(video);
+});
+
+video.addEventListener('ended',()=>{
+  stopViewTimer(video);
+}); 
   const info=document.createElement('div');
   info.className='video-info';
 
@@ -742,15 +751,7 @@ async function recordView(videoId){
 }
 
 function getVisitorId(){
-  let id=localStorage.getItem('ephphatha_shorts_visitor');
-
-  if(!id){
-    id=crypto.randomUUID();
-    localStorage.setItem('ephphatha_shorts_visitor',id);
-  }
-
-  return id;
-}
+ 
   let id=localStorage.getItem('ephphatha_shorts_visitor');
 
   if(!id){
