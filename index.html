@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -5,19 +6,85 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090909">
 <title>EPHPHATHA SHORTS</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
-header{height:65px;background:#111;border-bottom:1px solid #292929;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:10}
-.logo{font-size:21px;font-weight:900;color:#ff303b;letter-spacing:1px}
+
+body{
+  margin:0;
+  background:#090909;
+  color:white;
+  font-family:Arial,sans-serif;
+}
+
+header{
+  height:65px;
+  background:#111;
+  border-bottom:1px solid #292929;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 22px;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+
+.logo{
+  font-size:21px;
+  font-weight:900;
+  color:#ff303b;
+  letter-spacing:1px;
+}
+
 .logo span{color:white}
-header button,.action{background:none;color:white;border:0;cursor:pointer;font-size:15px}
-.layout{display:grid;grid-template-columns:220px 1fr 260px;max-width:1250px;margin:auto;gap:20px;padding:20px}
-nav{position:sticky;top:85px;height:max-content}
-nav button{display:block;width:100%;text-align:left;padding:16px;border:0;border-radius:10px;background:none;color:white;font-size:16px;cursor:pointer}
-nav button:hover,nav button.active{background:#292929;color:#ff454f}
+
+header button,.action{
+  background:none;
+  color:white;
+  border:0;
+  cursor:pointer;
+  font-size:15px;
+}
+
+.layout{
+  display:grid;
+  grid-template-columns:220px 1fr 260px;
+  max-width:1250px;
+  margin:auto;
+  gap:20px;
+  padding:20px;
+}
+
+nav{
+  position:sticky;
+  top:85px;
+  height:max-content;
+}
+
+nav button{
+  display:block;
+  width:100%;
+  text-align:left;
+  padding:16px;
+  border:0;
+  border-radius:10px;
+  background:none;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+}
+
+nav button:hover,
+nav button.active{
+  background:#292929;
+  color:#ff454f;
+}
+
 main{min-width:0}
+
 h2{font-size:20px}
+
 .feed{
   max-width:520px;
   height:calc(100vh - 110px);
@@ -27,9 +94,11 @@ h2{font-size:20px}
   scrollbar-width:none;
   overscroll-behavior-y:contain;
 }
+
 .feed::-webkit-scrollbar{display:none}
+
 .video-card{
-  height:calc(100% - 8px);
+  height:650px;
   min-height:500px;
   background:#000;
   border:0;
@@ -40,9 +109,33 @@ h2{font-size:20px}
   scroll-snap-align:start;
   scroll-snap-stop:always;
 }
-.video-placeholder{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#aaa;text-align:center;padding:25px}
-.video-placeholder strong{font-size:27px;color:white}
+
+.video-card video{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  background:#000;
+}
+
+.video-placeholder{
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  color:#aaa;
+  text-align:center;
+  padding:25px;
+}
+
+.video-placeholder strong{
+  font-size:27px;
+  color:white;
+}
+
 .video-placeholder p{line-height:1.6}
+
 .video-info{
   position:absolute;
   bottom:0;
@@ -75,6 +168,7 @@ h2{font-size:20px}
   color:#fff;
   text-shadow:0 1px 4px #000;
 }
+
 .actions{
   position:absolute;
   right:12px;
@@ -105,127 +199,303 @@ h2{font-size:20px}
   font-weight:bold;
 }
 
-.action.liked{
-  color:#ff3548;
-}
 .action.liked{color:#ff3548}
-.right-panel{position:sticky;top:85px;height:max-content}
-.panel{background:#171717;padding:17px;border-radius:13px;margin-bottom:15px}
+
+.right-panel{
+  position:sticky;
+  top:85px;
+  height:max-content;
+}
+
+.panel{
+  background:#171717;
+  padding:17px;
+  border-radius:13px;
+  margin-bottom:15px;
+}
+
 .panel h3{margin-top:0}
-.ad{border:1px dashed #777;border-radius:9px;text-align:center;padding:28px 10px;color:#aaa;font-size:13px}
-.primary{background:#ff303b;color:white;border:0;border-radius:8px;padding:12px 17px;cursor:pointer;font-weight:bold}
-.secondary{background:#292929;color:white;border:1px solid #444;border-radius:8px;padding:10px 14px;cursor:pointer}
-input,textarea{background:#222;color:white;border:1px solid #444;padding:12px;border-radius:8px;width:100%;margin:8px 0}
-textarea{min-height:90px;resize:vertical}
-#uploadPage,#otherPage{display:none;max-width:520px;margin:25px auto;background:#171717;padding:22px;border-radius:13px}
-#authPanel{display:none;max-width:520px;margin:25px auto;background:#171717;padding:22px;border-radius:13px}
-.muted{color:#aaa;font-size:13px;line-height:1.5}
-.status{padding:10px;border-radius:8px;background:#222;color:#ddd;font-size:13px;margin:10px 0}
-.card-comments{position:absolute;left:12px;right:70px;bottom:12px;z-index:2}
-.comment-list{max-height:160px;overflow:auto;background:#111b;padding:8px;border-radius:8px;font-size:12px}
-.comment-row{padding:5px 0;border-bottom:1px solid #333}
-.comment-form{display:flex;gap:5px}
-.comment-form input{margin:5px 0;padding:8px}
-.comment-form button{margin:5px 0}
-footer{text-align:center;color:#777;padding:25px;font-size:12px}
-@media(max-width:850px){
-.layout{display:block;padding:10px}
-nav{position:fixed;bottom:0;top:auto;left:0;right:0;height:62px;background:#111;display:flex;justify-content:space-around;z-index:20;border-top:1px solid #333}
-nav button{padding:8px 2px;text-align:center;font-size:11px;flex:1}
-.right-panel{display:none}
-header{padding:0 12px}
-.feed{
-  max-width:520px;
-  height:calc(100dvh - 145px);
+
+.ad{
+  border:1px dashed #777;
+  border-radius:9px;
+  text-align:center;
+  padding:28px 10px;
+  color:#aaa;
+  font-size:13px;
 }
-.video-card{
-  height:calc(100% - 4px);
-  min-height:420px;
-  border-radius:8px;
-  margin-bottom:4px;
+
+.primary{
+  background:#ff303b;
+  color:white;
   border:0;
+  border-radius:8px;
+  padding:12px 17px;
+  cursor:pointer;
+  font-weight:bold;
 }
-footer{padding-bottom:80px}
-}.video-card video{
+
+.secondary{
+  background:#292929;
+  color:white;
+  border:1px solid #444;
+  border-radius:8px;
+  padding:10px 14px;
+  cursor:pointer;
+}
+
+input,textarea{
+  background:#222;
+  color:white;
+  border:1px solid #444;
+  padding:12px;
+  border-radius:8px;
   width:100%;
-  height:100%;
-  object-fit:contain;
-  background:#000;
+  margin:8px 0;
+}
+
+textarea{
+  min-height:90px;
+  resize:vertical;
+}
+
+#uploadPage,#otherPage{
+  display:none;
+  max-width:520px;
+  margin:25px auto;
+  background:#171717;
+  padding:22px;
+  border-radius:13px;
+}
+
+#authPanel{
+  display:none;
+  max-width:520px;
+  margin:25px auto;
+  background:#171717;
+  padding:22px;
+  border-radius:13px;
+}
+
+.muted{
+  color:#aaa;
+  font-size:13px;
+  line-height:1.5;
+}
+
+.status{
+  padding:10px;
+  border-radius:8px;
+  background:#222;
+  color:#ddd;
+  font-size:13px;
+  margin:10px 0;
+}
+
+.card-comments{
+  position:absolute;
+  left:12px;
+  right:70px;
+  bottom:12px;
+  z-index:2;
+}
+
+.comment-list{
+  max-height:160px;
+  overflow:auto;
+  background:#111b;
+  padding:8px;
+  border-radius:8px;
+  font-size:12px;
+}
+
+.comment-row{
+  padding:5px 0;
+  border-bottom:1px solid #333;
+}
+
+.comment-form{
+  display:flex;
+  gap:5px;
+}
+
+.comment-form input{
+  margin:5px 0;
+  padding:8px;
+}
+
+.comment-form button{margin:5px 0}
+
+footer{
+  text-align:center;
+  color:#777;
+  padding:25px;
+  font-size:12px;
+}
+
+@media(max-width:850px){
+
+  .layout{
+    display:block;
+    padding:10px;
+  }
+
+  nav{
+    position:fixed;
+    bottom:0;
+    top:auto;
+    left:0;
+    right:0;
+    height:62px;
+    background:#111;
+    display:flex;
+    justify-content:space-around;
+    z-index:20;
+    border-top:1px solid #333;
+  }
+
+  nav button{
+    padding:8px 2px;
+    text-align:center;
+    font-size:11px;
+    flex:1;
+  }
+
+  .right-panel{display:none}
+
+  header{padding:0 12px}
+
+  .feed{
+    max-width:520px;
+    height:calc(100dvh - 145px);
+  }
+
+  .video-card{
+    height:calc(100dvh - 145px);
+    min-height:420px;
+    border-radius:8px;
+    margin-bottom:4px;
+    border:0;
+  }
+
+  footer{padding-bottom:80px}
 }
 </style>
 </head>
+
 <body>
+
 <header>
- <div class="logo">EPHPHATHA <span>SHORTS</span></div>
- <button id="profileButton" onclick="showPage('profile')">👤 Mon profil</button>
+  <div class="logo">EPHPHATHA <span>SHORTS</span></div>
+  <button id="profileButton" onclick="showPage('profile')">👤 Mon profil</button>
 </header>
 
 <div class="layout">
+
 <nav>
- <button class="active" onclick="showPage('home',this)">🏠 Accueil</button>
- <button onclick="showPage('discover',this)">🔎 Découvrir</button>
- <button onclick="showPage('upload',this)">➕ Publier</button>
- <button onclick="showPage('live',this)">🔴 LIVE</button>
- <button onclick="showPage('profile',this)">👤 Profil</button>
+  <button class="active" onclick="showPage('home',this)">🏠 Accueil</button>
+  <button onclick="showPage('discover',this)">🔎 Découvrir</button>
+  <button onclick="showPage('upload',this)">➕ Publier</button>
+  <button onclick="showPage('live',this)">🔴 LIVE</button>
+  <button onclick="showPage('profile',this)">👤 Profil</button>
 </nav>
 
 <main>
+
 <section id="home">
- <h2>Pour toi <span style="color:#ff3548">●</span></h2>
- <div class="feed" id="feed">
-  <article class="video-card">
-   <div class="video-placeholder"><strong>EPHPHATHA SHORTS</strong><p>Le monde des vidéos courtes.<br>Les vidéos publiques apparaîtront ici.</p></div>
-  </article>
- </div>
+  <h2>Pour toi <span style="color:#ff3548">●</span></h2>
+
+  <div class="feed" id="feed">
+    <article class="video-card">
+      <div class="video-placeholder">
+        <strong>EPHPHATHA SHORTS</strong>
+        <p>Le monde des vidéos courtes.<br>Les vidéos publiques apparaîtront ici.</p>
+      </div>
+    </article>
+  </div>
 </section>
 
 <section id="uploadPage">
- <h2>➕ Publier une vidéo</h2>
- <p>Sélectionne une vidéo depuis ton ordinateur ou ton téléphone.</p>
- <input type="file" id="videoFile" accept="video/mp4,video/webm,video/quicktime">
- <textarea id="description" maxlength="2000" placeholder="Écris une description pour ta vidéo..."></textarea>
- <button class="primary" id="publishButton" onclick="publish()">Publier maintenant</button>
- <p class="muted">Taille maximale : 48 Mo. Tu dois être connecté pour publier.</p>
- <div id="uploadStatus" class="status" aria-live="polite"></div>
+  <h2>➕ Publier une vidéo</h2>
+  <p>Sélectionne une vidéo depuis ton ordinateur ou ton téléphone.</p>
+
+  <input type="file" id="videoFile" accept="video/mp4,video/webm,video/quicktime">
+
+  <textarea id="description" maxlength="2000" placeholder="Écris une description pour ta vidéo..."></textarea>
+
+  <button class="primary" id="publishButton" onclick="publish()">Publier maintenant</button>
+
+  <p class="muted">Taille maximale : 48 Mo. Tu dois être connecté pour publier.</p>
+
+  <div id="uploadStatus" class="status" aria-live="polite"></div>
 </section>
 
 <section id="authPanel">
- <h2 id="authTitle">Créer un compte</h2>
- <p class="muted">Inscris-toi avec ton adresse e-mail. Tu devras confirmer ton adresse avant de te connecter si la confirmation est activée.</p>
- <input id="authEmail" type="email" autocomplete="email" placeholder="Adresse e-mail">
- <input id="authPassword" type="password" autocomplete="new-password" placeholder="Mot de passe (au moins 6 caractères)">
- <input id="authUsername" type="text" maxlength="30" placeholder="Nom d'utilisateur (pour l'inscription)">
- <button class="primary" id="authSubmit" onclick="submitAuth()">Créer mon compte</button>
- <button class="secondary" id="authSwitch" onclick="toggleAuthMode()">J'ai déjà un compte</button>
- <div id="authStatus" class="status" aria-live="polite"></div>
+  <h2 id="authTitle">Créer un compte</h2>
+
+  <p class="muted">
+    Inscris-toi avec ton adresse e-mail. Tu devras confirmer ton adresse avant de te connecter si la confirmation est activée.
+  </p>
+
+  <input id="authEmail" type="email" autocomplete="email" placeholder="Adresse e-mail">
+
+  <input id="authPassword" type="password" autocomplete="new-password" placeholder="Mot de passe (au moins 6 caractères)">
+
+  <input id="authUsername" type="text" maxlength="30" placeholder="Nom d'utilisateur (pour l'inscription)">
+
+  <button class="primary" id="authSubmit" onclick="submitAuth()">Créer mon compte</button>
+
+  <button class="secondary" id="authSwitch" onclick="toggleAuthMode()">J'ai déjà un compte</button>
+
+  <div id="authStatus" class="status" aria-live="polite"></div>
 </section>
 
 <section id="otherPage">
- <h2 id="pageTitle">Découvrir</h2>
- <div id="pageContent"></div>
+  <h2 id="pageTitle">Découvrir</h2>
+  <div id="pageContent"></div>
 </section>
+
 </main>
 
 <aside class="right-panel">
- <div class="panel">
-  <h3>Bienvenue !</h3>
-  <p id="welcomeText">Découvre, partage et fais connaître tes vidéos.</p>
-  <button class="primary" onclick="showPage('upload')">Publier une vidéo</button>
-  <button class="secondary" id="sideAuthButton" onclick="showPage('profile')">Connexion / Inscription</button>
- </div>
- <div class="panel"><h3>Publicité</h3><div class="ad">Espace réservé aux futures annonces publicitaires</div></div>
- <div class="panel"><h3>EPHPHATHA SHORTS</h3><p class="muted">Le monde des vidéos courtes.</p></div>
+
+  <div class="panel">
+    <h3>Bienvenue !</h3>
+    <p id="welcomeText">Découvre, partage et fais connaître tes vidéos.</p>
+
+    <button class="primary" onclick="showPage('upload')">Publier une vidéo</button>
+
+    <button class="secondary" id="sideAuthButton" onclick="showPage('profile')">Connexion / Inscription</button>
+  </div>
+
+  <div class="panel">
+    <h3>Publicité</h3>
+    <div class="ad">Espace réservé aux futures annonces publicitaires</div>
+  </div>
+
+  <div class="panel">
+    <h3>EPHPHATHA SHORTS</h3>
+    <p class="muted">Le monde des vidéos courtes.</p>
+  </div>
+
 </aside>
+
 </div>
+
 <footer>© 2026 EPHPHATHA SHORTS — Tous droits réservés.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-/* Configuration du projet EPHPHATHA SHORTS.
-   La clé sb_publishable est une clé publique. Ne jamais placer une clé sb_secret ici. */
+
+/* CONFIGURATION SUPABASE */
+
 const SUPABASE_URL = 'https://rtniiwjtblhadobvbqxp.supabase.co';
+
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_YviHxd0LCqQ6JTIPlHkwCg_XPGlE0YP';
+
 const BUCKET_NAME = 'shorts-videos';
+
 const MAX_VIDEO_SIZE = 48 * 1024 * 1024;
 
 let supabaseClient = null;
@@ -233,287 +503,767 @@ let currentUser = null;
 let authMode = 'signup';
 let loadedVideos = [];
 
-function setStatus(id, message) {
-  const el = document.getElementById(id);
-  if (el) el.textContent = message || '';
+
+/* OUTILS */
+
+function setStatus(id,message){
+  const el=document.getElementById(id);
+  if(el) el.textContent=message || '';
 }
-function escapeHtml(value) {
-  return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function escapeHtml(value){
+  return String(value ?? '').replace(/[&<>"']/g,c=>({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[c]));
 }
-function showPage(page, button) {if (page !== 'home') {
-  document.querySelectorAll('#feed video').forEach(video => video.pause());
-}
-  ['home','uploadPage','authPanel','otherPage'].forEach(id => document.getElementById(id).style.display='none');
-  if (page === 'home') document.getElementById('home').style.display='block';
-  else if (page === 'upload') {
+
+
+/* NAVIGATION */
+
+function showPage(page,button){
+
+  if(page!=='home'){
+    document.querySelectorAll('#feed video').forEach(video=>video.pause());
+  }
+
+  ['home','uploadPage','authPanel','otherPage'].forEach(id=>{
+    document.getElementById(id).style.display='none';
+  });
+
+  if(page==='home'){
+    document.getElementById('home').style.display='block';
+  }
+
+  else if(page==='upload'){
     document.getElementById('uploadPage').style.display='block';
-    if (!currentUser) setStatus('uploadStatus','Connecte-toi pour publier une vidéo.');
-  } else {
+
+    if(!currentUser){
+      setStatus('uploadStatus','Connecte-toi pour publier une vidéo.');
+    }
+  }
+
+  else{
     document.getElementById('otherPage').style.display='block';
-    document.getElementById('pageTitle').textContent = page === 'live' ? '🔴 LIVE' : page === 'profile' ? '👤 Mon profil' : '🔎 Découvrir';
+
+    document.getElementById('pageTitle').textContent =
+      page==='live' ? '🔴 LIVE' :
+      page==='profile' ? '👤 Mon profil' :
+      '🔎 Découvrir';
+
     renderOtherPage(page);
   }
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-  if (button) button.classList.add('active');
-  else {
-    const navButtons = [...document.querySelectorAll('nav button')];
-    const index = ({home:0,discover:1,upload:2,live:3,profile:4})[page];
-    if (index !== undefined) navButtons[index].classList.add('active');
+
+  document.querySelectorAll('nav button').forEach(b=>{
+    b.classList.remove('active');
+  });
+
+  if(button){
+    button.classList.add('active');
+  }else{
+    const navButtons=[...document.querySelectorAll('nav button')];
+
+    const index={
+      home:0,
+      discover:1,
+      upload:2,
+      live:3,
+      profile:4
+    }[page];
+
+    if(index!==undefined) navButtons[index].classList.add('active');
   }
 }
-function showAuth(mode='signup') {
-  ['home','uploadPage','otherPage'].forEach(id => document.getElementById(id).style.display='none');
+
+
+/* AUTHENTIFICATION */
+
+function showAuth(mode='signup'){
+
+  ['home','uploadPage','otherPage'].forEach(id=>{
+    document.getElementById(id).style.display='none';
+  });
+
   document.getElementById('authPanel').style.display='block';
-  authMode = mode;
-  document.getElementById('authTitle').textContent = mode === 'signup' ? 'Créer un compte' : 'Se connecter';
-  document.getElementById('authSubmit').textContent = mode === 'signup' ? 'Créer mon compte' : 'Se connecter';
-  document.getElementById('authSwitch').textContent = mode === 'signup' ? 'J’ai déjà un compte' : 'Créer un compte';
-  document.getElementById('authUsername').style.display = mode === 'signup' ? 'block' : 'none';
+
+  authMode=mode;
+
+  document.getElementById('authTitle').textContent=
+    mode==='signup' ? 'Créer un compte' : 'Se connecter';
+
+  document.getElementById('authSubmit').textContent=
+    mode==='signup' ? 'Créer mon compte' : 'Se connecter';
+
+  document.getElementById('authSwitch').textContent=
+    mode==='signup' ? 'J’ai déjà un compte' : 'Créer un compte';
+
+  document.getElementById('authUsername').style.display=
+    mode==='signup' ? 'block' : 'none';
+
   setStatus('authStatus','');
 }
-function toggleAuthMode(){ showAuth(authMode === 'signup' ? 'login' : 'signup'); }
-async function submitAuth() {
-  const email = document.getElementById('authEmail').value.trim();
-  const password = document.getElementById('authPassword').value;
-  const username = document.getElementById('authUsername').value.trim();
-  if (!email || !password) return setStatus('authStatus','Saisis ton adresse e-mail et ton mot de passe.');
-  if (password.length < 6) return setStatus('authStatus','Le mot de passe doit contenir au moins 6 caractères.');
-  const button = document.getElementById('authSubmit');
-  button.disabled = true;
+
+function toggleAuthMode(){
+  showAuth(authMode==='signup' ? 'login' : 'signup');
+}
+
+async function submitAuth(){
+
+  const email=document.getElementById('authEmail').value.trim();
+  const password=document.getElementById('authPassword').value;
+  const username=document.getElementById('authUsername').value.trim();
+
+  if(!email || !password){
+    return setStatus('authStatus','Saisis ton adresse e-mail et ton mot de passe.');
+  }
+
+  if(password.length<6){
+    return setStatus('authStatus','Le mot de passe doit contenir au moins 6 caractères.');
+  }
+
+  const button=document.getElementById('authSubmit');
+
+  button.disabled=true;
   setStatus('authStatus','Patiente un instant...');
-  try {
-    if (authMode === 'signup') {
-      const {data,error} = await supabaseClient.auth.signUp({
-        email, password,
-        options: { emailRedirectTo: location.origin + location.pathname,
-          data: { username: username || email.split('@')[0] } }
+
+  try{
+
+    if(authMode==='signup'){
+
+      const {data,error}=await supabaseClient.auth.signUp({
+        email,
+        password,
+        options:{
+          emailRedirectTo:location.origin+location.pathname,
+          data:{
+            username:username || email.split('@')[0]
+          }
+        }
       });
-      if (error) throw error;
-      if (data.session && data.user) {
-        await saveProfile(data.user, username);
+
+      if(error) throw error;
+
+      if(data.session && data.user){
+
+        await saveProfile(data.user,username);
+
         setStatus('authStatus','Compte créé ! Tu es connecté.');
+
         await refreshSession();
+
         showPage('home');
+
         await loadVideos();
-      } else {
-        setStatus('authStatus','Inscription enregistrée. Vérifie ta boîte e-mail et clique sur le lien de confirmation avant de te connecter.');
+
+      }else{
+
+        setStatus(
+          'authStatus',
+          'Inscription enregistrée. Vérifie ta boîte e-mail et clique sur le lien de confirmation avant de te connecter.'
+        );
       }
-    } else {
-      const {error} = await supabaseClient.auth.signInWithPassword({email,password});
-      if (error) throw error;
+
+    }else{
+
+      const {error}=await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if(error) throw error;
+
       setStatus('authStatus','Connexion réussie !');
+
       await refreshSession();
+
       await saveProfile(currentUser);
+
       showPage('home');
+
       await loadVideos();
     }
-  } catch (e) {
-    setStatus('authStatus','Erreur : ' + (e.message || 'opération impossible'));
-  } finally { button.disabled = false; }
+
+  }catch(e){
+
+    setStatus('authStatus','Erreur : '+(e.message || 'opération impossible'));
+
+  }finally{
+
+    button.disabled=false;
+  }
 }
-async function saveProfile(user, username='') {
-  if (!user) return;
-  const name = username || user.user_metadata?.username || user.email?.split('@')[0] || 'membre';
-  const {error} = await supabaseClient.from('profiles').upsert({
-    id:user.id, username:name, full_name:name
-  }, {onConflict:'id'});
-  if (error) console.warn('Profil non enregistré :', error.message);
+
+
+/* PROFIL */
+
+async function saveProfile(user,username=''){
+
+  if(!user) return;
+
+  const name=
+    username ||
+    user.user_metadata?.username ||
+    user.email?.split('@')[0] ||
+    'membre';
+
+  const {error}=await supabaseClient.from('profiles').upsert({
+    id:user.id,
+    username:name,
+    full_name:name
+  },{onConflict:'id'});
+
+  if(error) console.warn('Profil non enregistré :',error.message);
 }
-async function refreshSession() {
-  const {data} = await supabaseClient.auth.getUser();
-  currentUser = data?.user || null;
+
+async function refreshSession(){
+
+  const {data}=await supabaseClient.auth.getUser();
+
+  currentUser=data?.user || null;
+
   updateHeader();
 }
-function updateHeader() {
-  document.getElementById('profileButton').textContent = currentUser ? '👤 ' + (currentUser.user_metadata?.username || currentUser.email.split('@')[0]) : '👤 Connexion';
-  document.getElementById('welcomeText').textContent = currentUser ? 'Connecté : ' + currentUser.email : 'Découvre, partage et fais connaître tes vidéos.';
-  document.getElementById('sideAuthButton').textContent = currentUser ? 'Se déconnecter' : 'Connexion / Inscription';
-  document.getElementById('sideAuthButton').onclick = currentUser ? () => signOut() : () => showAuth('signup');
+
+function updateHeader(){
+
+  document.getElementById('profileButton').textContent=
+    currentUser
+      ? '👤 '+(currentUser.user_metadata?.username || currentUser.email.split('@')[0])
+      : '👤 Connexion';
+
+  document.getElementById('welcomeText').textContent=
+    currentUser
+      ? 'Connecté : '+currentUser.email
+      : 'Découvre, partage et fais connaître tes vidéos.';
+
+  document.getElementById('sideAuthButton').textContent=
+    currentUser ? 'Se déconnecter' : 'Connexion / Inscription';
+
+  document.getElementById('sideAuthButton').onclick=
+    currentUser ? ()=>signOut() : ()=>showAuth('signup');
 }
-async function signOut() {
-  const {error} = await supabaseClient.auth.signOut();
-  if (error) alert(error.message);
+
+async function signOut(){
+
+  const {error}=await supabaseClient.auth.signOut();
+
+  if(error) alert(error.message);
+
   await refreshSession();
+
   showPage('home');
 }
-async function renderOtherPage(page) {
-  const content = document.getElementById('pageContent');
-  if (page === 'live') {
-    content.innerHTML = '<p>Les directs seront bientôt disponibles sur EPHPHATHA SHORTS. La diffusion LIVE nécessitera une infrastructure dédiée.</p>';
-  } else if (page === 'profile') {
-    if (!currentUser) {
-      content.innerHTML = '<p>Connecte-toi ou crée un compte pour accéder à ton profil.</p><button class="primary" onclick="showAuth(\'signup\')">Créer un compte</button> <button class="secondary" onclick="showAuth(\'login\')">Se connecter</button>';
-    } else {
-      const {data:profile} = await supabaseClient.from('profiles').select('*').eq('id',currentUser.id).maybeSingle();
-      content.innerHTML = `<p><strong>${escapeHtml(profile?.username || currentUser.email.split('@')[0])}</strong></p><p class="muted">${escapeHtml(currentUser.email)}</p><p>${escapeHtml(profile?.bio || 'Aucune biographie pour le moment.')}</p><button class="secondary" onclick="signOut()">Se déconnecter</button>`;
+
+
+/* AUTRES PAGES */
+
+async function renderOtherPage(page){
+
+  const content=document.getElementById('pageContent');
+
+  if(page==='live'){
+
+    content.innerHTML=
+      '<p>Les directs seront bientôt disponibles sur EPHPHATHA SHORTS. La diffusion LIVE nécessitera une infrastructure dédiée.</p>';
+
+  }
+
+  else if(page==='profile'){
+
+    if(!currentUser){
+
+      content.innerHTML=
+        '<p>Connecte-toi ou crée un compte pour accéder à ton profil.</p>'+
+        '<button class="primary" onclick="showAuth(\'signup\')">Créer un compte</button> '+
+        '<button class="secondary" onclick="showAuth(\'login\')">Se connecter</button>';
+
+    }else{
+
+      const {data:profile}=await supabaseClient
+        .from('profiles')
+        .select('*')
+        .eq('id',currentUser.id)
+        .maybeSingle();
+
+      content.innerHTML=
+        `<p><strong>${escapeHtml(profile?.username || currentUser.email.split('@')[0])}</strong></p>`+
+        `<p class="muted">${escapeHtml(currentUser.email)}</p>`+
+        `<p>${escapeHtml(profile?.bio || 'Aucune biographie pour le moment.')}</p>`+
+        '<button class="secondary" onclick="signOut()">Se déconnecter</button>';
     }
-  } else {
-    content.innerHTML = '<p>Découvre les vidéos et les créateurs de notre communauté dans le fil d’accueil.</p><button class="primary" onclick="showPage(\'home\')">Voir les vidéos</button>';
+
+  }
+
+  else{
+
+    content.innerHTML=
+      '<p>Découvre les vidéos et les créateurs de notre communauté dans le fil d’accueil.</p>'+
+      '<button class="primary" onclick="showPage(\'home\')">Voir les vidéos</button>';
   }
 }
-async function loadVideos() {
-  const feed = document.getElementById('feed');
-  const {data:videos,error} = await supabaseClient.from('videos')
+
+
+/* CHARGEMENT DES VIDÉOS */
+
+async function loadVideos(){
+
+  const feed=document.getElementById('feed');
+
+  const {data:videos,error}=await supabaseClient
+    .from('videos')
     .select('id,user_id,titre,description,video_url,created_at,likes,vues')
-    .order('created_at',{ascending:false}).limit(30);
-  if (error) {
-    feed.innerHTML = '<div class="video-placeholder">Impossible de charger les vidéos : '+escapeHtml(error.message)+'</div>';
+    .order('created_at',{ascending:false})
+    .limit(30);
+
+  if(error){
+
+    feed.innerHTML=
+      '<div class="video-placeholder">Impossible de charger les vidéos : '+
+      escapeHtml(error.message)+'</div>';
+
     return;
   }
-  loadedVideos = videos || [];
-  if (!loadedVideos.length) {
-    feed.innerHTML = '<article class="video-card"><div class="video-placeholder"><strong>EPHPHATHA SHORTS</strong><p>Aucune vidéo publiée pour le moment.<br>Sois le premier à partager une vidéo !</p><button class="primary" onclick="showPage(\'upload\')">＋ Publier une vidéo</button></div></article>';
+
+  loadedVideos=videos || [];
+
+  if(!loadedVideos.length){
+
+    feed.innerHTML=
+      '<article class="video-card">'+
+      '<div class="video-placeholder">'+
+      '<strong>EPHPHATHA SHORTS</strong>'+
+      '<p>Aucune vidéo publiée pour le moment.<br>Sois le premier à partager une vidéo !</p>'+
+      '<button class="primary" onclick="showPage(\'upload\')">＋ Publier une vidéo</button>'+
+      '</div></article>';
+
     return;
   }
-  const userIds = [...new Set(loadedVideos.map(v=>v.user_id).filter(Boolean))];
-  let profiles = {};
-  if (userIds.length) {
-    const {data:rows} = await supabaseClient.from('profiles').select('id,username').in('id',userIds);
-    (rows || []).forEach(p=>profiles[p.id]=p.username);
+
+  const userIds=[
+    ...new Set(loadedVideos.map(v=>v.user_id).filter(Boolean))
+  ];
+
+  let profiles={};
+
+  if(userIds.length){
+
+    const {data:rows}=await supabaseClient
+      .from('profiles')
+      .select('id,username')
+      .in('id',userIds);
+
+    (rows || []).forEach(p=>{
+      profiles[p.id]=p.username;
+    });
   }
-  feed.innerHTML = '';
-  for (const v of loadedVideos) feed.appendChild(makeVideoCard(v, profiles[v.user_id] || 'membre'));
-setupVideoAutoplay();
-}let videoObserver = null;
 
-function setupVideoAutoplay() {
-  if (videoObserver) videoObserver.disconnect();
+  feed.innerHTML='';
 
-  const feed = document.getElementById('feed');
-  const videos = feed.querySelectorAll('video');
+  for(const v of loadedVideos){
 
-  if (!('IntersectionObserver' in window)) return;
+    feed.appendChild(
+      makeVideoCard(v,profiles[v.user_id] || 'membre')
+    );
+  }
 
-  videoObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      const video = entry.target;
+  setupVideoAutoplay();
+}
 
-     if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
-        videos.forEach(other => {
-          if (other !== video) other.pause();
+
+/* LECTURE AUTOMATIQUE */
+
+let videoObserver=null;
+
+function setupVideoAutoplay(){
+
+  if(videoObserver) videoObserver.disconnect();
+
+  const feed=document.getElementById('feed');
+
+  const videos=feed.querySelectorAll('video');
+
+  if(!('IntersectionObserver' in window)) return;
+
+  videoObserver=new IntersectionObserver(entries=>{
+
+    entries.forEach(entry=>{
+
+      const video=entry.target;
+
+      if(entry.isIntersecting && entry.intersectionRatio>=0.35){
+
+        videos.forEach(other=>{
+          if(other!==video) other.pause();
         });
 
-        video.muted = false;
-        const promise = video.play();
-        if (promise && promise.catch) promise.catch(() => {});
-     } else if (!entry.isIntersecting) {
-  video.pause();
-}
+        video.muted=true;
+
+        const promise=video.play();
+
+        if(promise && promise.catch){
+          promise.catch(()=>{});
+        }
+
+      }else if(!entry.isIntersecting){
+
+        video.pause();
+      }
+
     });
-  }, {
-    root: feed,
-    threshold: [0, 0.65, 1]
+
+  },{
+    root:feed,
+    threshold:[0,0.35,0.65,1]
   });
 
-  videos.forEach(video => videoObserver.observe(video));
+  videos.forEach(video=>{
+    videoObserver.observe(video);
+  });
 }
-function makeVideoCard(v, username) {
-  const card = document.createElement('article');
-  card.className = 'video-card';
-  const video = document.createElement('video');
-  video.src = v.video_url; video.controls = true; video.loop = true; video.playsInline = true; video.preload = 'metadata';
-  video.addEventListener('play', () => recordView(v.id), {once:true});
-  const info = document.createElement('div'); info.className='video-info';
-  const h = document.createElement('h3'); h.textContent='@'+username;
-  const p = document.createElement('p'); p.textContent=v.description || v.titre || '';
+
+
+/* CARTE VIDÉO */
+
+function makeVideoCard(v,username){
+
+  const card=document.createElement('article');
+
+  card.className='video-card';
+
+  const video=document.createElement('video');
+
+  video.src=v.video_url;
+  video.controls=true;
+  video.loop=true;
+  video.playsInline=true;
+  video.preload='metadata';
+
+  video.addEventListener('play',()=>{
+    recordView(v.id);
+  },{once:true});
+
+  const info=document.createElement('div');
+
+  info.className='video-info';
+
+  const h=document.createElement('h3');
+
+  h.textContent='@'+username;
+
+  const p=document.createElement('p');
+
+  p.textContent=v.description || v.titre || '';
+
   info.append(h,p);
-  const actions=document.createElement('div'); actions.className='actions';
-  const likeBtn=document.createElement('button'); likeBtn.className='action'; likeBtn.innerHTML='♡<small>J’aime</small>';
+
+  const actions=document.createElement('div');
+
+  actions.className='actions';
+
+  const likeBtn=document.createElement('button');
+
+  likeBtn.className='action';
+  likeBtn.innerHTML='♡<small>J’aime</small>';
   likeBtn.onclick=()=>toggleLike(v.id,likeBtn);
-  const commentBtn=document.createElement('button'); commentBtn.className='action'; commentBtn.innerHTML='💬<small>Commenter</small>';
+
+  const commentBtn=document.createElement('button');
+
+  commentBtn.className='action';
+  commentBtn.innerHTML='💬<small>Commenter</small>';
   commentBtn.onclick=()=>openComments(v.id);
-  const shareBtn=document.createElement('button'); shareBtn.className='action'; shareBtn.innerHTML='↗<small>Partager</small>';
+
+  const shareBtn=document.createElement('button');
+
+  shareBtn.className='action';
+  shareBtn.innerHTML='↗<small>Partager</small>';
   shareBtn.onclick=()=>shareVideo(v.id);
+
   actions.append(likeBtn,commentBtn,shareBtn);
+
   card.append(video,info,actions);
+
   return card;
 }
-async function publish() {
-  if (!currentUser) return showAuth('signup');
+
+
+/* PUBLICATION */
+
+async function publish(){
+
+  if(!currentUser) return showAuth('signup');
+
   const file=document.getElementById('videoFile').files[0];
+
   const description=document.getElementById('description').value.trim();
-  if (!file) return setStatus('uploadStatus','Choisis d’abord une vidéo.');
-  if (!file.type.startsWith('video/')) return setStatus('uploadStatus','Le fichier choisi doit être une vidéo.');
-  if (file.size > MAX_VIDEO_SIZE) return setStatus('uploadStatus','La vidéo dépasse la limite de 48 Mo.');
-  const button=document.getElementById('publishButton'); button.disabled=true;
+
+  if(!file){
+    return setStatus('uploadStatus','Choisis d’abord une vidéo.');
+  }
+
+  if(!file.type.startsWith('video/')){
+    return setStatus('uploadStatus','Le fichier choisi doit être une vidéo.');
+  }
+
+  if(file.size>MAX_VIDEO_SIZE){
+    return setStatus('uploadStatus','La vidéo dépasse la limite de 48 Mo.');
+  }
+
+  const button=document.getElementById('publishButton');
+
+  button.disabled=true;
+
   setStatus('uploadStatus','Téléversement de la vidéo en cours...');
-  try {
-    const ext=(file.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g,'');
+
+  try{
+
+    const ext=(file.name.split('.').pop() || 'mp4')
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g,'');
+
     const path=`${currentUser.id}/${crypto.randomUUID()}.${ext}`;
-    const {error:uploadError}=await supabaseClient.storage.from(BUCKET_NAME).upload(path,file,{contentType:file.type,upsert:false});
-    if (uploadError) throw uploadError;
-    const {data:urlData}=supabaseClient.storage.from(BUCKET_NAME).getPublicUrl(path);
-    const {error:dbError}=await supabaseClient.from('videos').insert({
-      user_id:currentUser.id, titre:description.slice(0,100) || file.name,
-      description, video_url:urlData.publicUrl
-    });
-    if (dbError) throw dbError;
+
+    const {error:uploadError}=await supabaseClient
+      .storage
+      .from(BUCKET_NAME)
+      .upload(path,file,{
+        contentType:file.type,
+        upsert:false
+      });
+
+    if(uploadError) throw uploadError;
+
+    const {data:urlData}=supabaseClient
+      .storage
+      .from(BUCKET_NAME)
+      .getPublicUrl(path);
+
+    const {error:dbError}=await supabaseClient
+      .from('videos')
+      .insert({
+        user_id:currentUser.id,
+        titre:description.slice(0,100) || file.name,
+        description,
+        video_url:urlData.publicUrl
+      });
+
+    if(dbError) throw dbError;
+
     document.getElementById('videoFile').value='';
     document.getElementById('description').value='';
+
     setStatus('uploadStatus','Vidéo publiée avec succès !');
+
     showPage('home');
+
     await loadVideos();
-  } catch(e) {
-    setStatus('uploadStatus','Erreur de publication : '+(e.message || 'échec du téléversement'));
-  } finally { button.disabled=false; }
+
+  }catch(e){
+
+    setStatus(
+      'uploadStatus',
+      'Erreur de publication : '+(e.message || 'échec du téléversement')
+    );
+
+  }finally{
+
+    button.disabled=false;
+  }
 }
-async function toggleLike(videoId,button) {
-  if (!currentUser) return showAuth('signup');
-  const {data:existing,error:findError}=await supabaseClient.from('likes').select('id').eq('video_id',videoId).eq('user_id',currentUser.id).maybeSingle();
-  if (findError) return alert(findError.message);
+
+
+/* J'AIME */
+
+async function toggleLike(videoId,button){
+
+  if(!currentUser) return showAuth('signup');
+
+  const {data:existing,error:findError}=await supabaseClient
+    .from('likes')
+    .select('id')
+    .eq('video_id',videoId)
+    .eq('user_id',currentUser.id)
+    .maybeSingle();
+
+  if(findError) return alert(findError.message);
+
   let result;
-  if (existing) result=await supabaseClient.from('likes').delete().eq('id',existing.id);
-  else result=await supabaseClient.from('likes').insert({video_id:videoId,user_id:currentUser.id});
-  if (result.error) return alert(result.error.message);
+
+  if(existing){
+
+    result=await supabaseClient
+      .from('likes')
+      .delete()
+      .eq('id',existing.id);
+
+  }else{
+
+    result=await supabaseClient
+      .from('likes')
+      .insert({
+        video_id:videoId,
+        user_id:currentUser.id
+      });
+  }
+
+  if(result.error) return alert(result.error.message);
+
   button.classList.toggle('liked',!existing);
-  button.innerHTML=existing?'♡<small>J’aime</small>':'♥<small>J’aime</small>';
+
+  button.innerHTML=existing
+    ? '♡<small>J’aime</small>'
+    : '♥<small>J’aime</small>';
 }
-async function openComments(videoId) {
-  const {data:comments,error}=await supabaseClient.from('comments').select('id,contenu,user_id,created_at').eq('video_id',videoId).order('created_at',{ascending:true}).limit(50);
-  if (error) return alert('Impossible de charger les commentaires : '+error.message);
-  let text=(comments||[]).map(c=>c.contenu).join('\n');
-  const value=prompt('Commentaires existants :\n'+(text || 'Aucun commentaire.')+'\n\nÉcris ton commentaire :');
-  if (!value || !value.trim()) return;
-  if (!currentUser) return showAuth('signup');
-  const {error:insertError}=await supabaseClient.from('comments').insert({video_id:videoId,user_id:currentUser.id,contenu:value.trim()});
-  if (insertError) alert(insertError.message); else alert('Commentaire publié !');
+
+
+/* COMMENTAIRES */
+
+async function openComments(videoId){
+
+  const {data:comments,error}=await supabaseClient
+    .from('comments')
+    .select('id,contenu,user_id,created_at')
+    .eq('video_id',videoId)
+    .order('created_at',{ascending:true})
+    .limit(50);
+
+  if(error){
+    return alert('Impossible de charger les commentaires : '+error.message);
+  }
+
+  let text=(comments || []).map(c=>c.contenu).join('\n');
+
+  const value=prompt(
+    'Commentaires existants :\n'+
+    (text || 'Aucun commentaire.')+
+    '\n\nÉcris ton commentaire :'
+  );
+
+  if(!value || !value.trim()) return;
+
+  if(!currentUser) return showAuth('signup');
+
+  const {error:insertError}=await supabaseClient
+    .from('comments')
+    .insert({
+      video_id:videoId,
+      user_id:currentUser.id,
+      contenu:value.trim()
+    });
+
+  if(insertError){
+    alert(insertError.message);
+  }else{
+    alert('Commentaire publié !');
+  }
 }
-async function recordView(videoId) {
+
+
+/* COMPTE DES VUES */
+
+async function recordView(videoId){
+
   const key='ephphatha_seen_'+videoId;
-  if (sessionStorage.getItem(key)) return;
+
+  if(sessionStorage.getItem(key)) return;
+
   sessionStorage.setItem(key,'1');
-  const payload=currentUser ? {video_id:videoId,user_id:currentUser.id} : {video_id:videoId,visitor_id:getVisitorId()};
-  const {error}=await supabaseClient.from('video_views').insert(payload);
-  if (error) console.warn('Vue non enregistrée :',error.message);
+
+  const payload=currentUser
+    ? {video_id:videoId,user_id:currentUser.id}
+    : {video_id:videoId,visitor_id:getVisitorId()};
+
+  const {error}=await supabaseClient
+    .from('video_views')
+    .insert(payload);
+
+  if(error){
+    console.warn('Vue non enregistrée :',error.message);
+  }
 }
-function getVisitorId() {
+
+function getVisitorId(){
+
   let id=localStorage.getItem('ephphatha_shorts_visitor');
-  if (!id) { id=crypto.randomUUID(); localStorage.setItem('ephphatha_shorts_visitor',id); }
+
+  if(!id){
+
+    id=crypto.randomUUID();
+
+    localStorage.setItem('ephphatha_shorts_visitor',id);
+  }
+
   return id;
 }
-async function shareVideo(videoId) {
+
+
+/* PARTAGE */
+
+async function shareVideo(videoId){
+
   const url=location.origin+location.pathname+'#video-'+videoId;
-  if (navigator.share) {
-    try { await navigator.share({title:'EPHPHATHA SHORTS',text:'Regarde cette vidéo !',url}); } catch(e) {}
-  } else {
-    try { await navigator.clipboard.writeText(url); alert('Lien copié !'); }
-    catch(e) { prompt('Copie ce lien :',url); }
+
+  if(navigator.share){
+
+    try{
+
+      await navigator.share({
+        title:'EPHPHATHA SHORTS',
+        text:'Regarde cette vidéo !',
+        url
+      });
+
+    }catch(e){}
+
+  }else{
+
+    try{
+
+      await navigator.clipboard.writeText(url);
+
+      alert('Lien copié !');
+
+    }catch(e){
+
+      prompt('Copie ce lien :',url);
+    }
   }
 }
-async function init() {
-  if (!window.supabase || !window.supabase.createClient) {
+
+
+/* INITIALISATION */
+
+async function init(){
+
+  if(!window.supabase || !window.supabase.createClient){
+
     alert('Le module Supabase ne s’est pas chargé. Vérifie ta connexion Internet puis actualise la page.');
+
     return;
   }
-  supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+
+  supabaseClient=window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
   await refreshSession();
-  supabaseClient.auth.onAuthStateChange(async (_event,session)=>{
+
+  supabaseClient.auth.onAuthStateChange(async(_event,session)=>{
+
     currentUser=session?.user || null;
+
     updateHeader();
   });
+
   await loadVideos();
 }
+
 init();
+
 </script>
+
 </body>
 </html>
