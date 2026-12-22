@@ -1047,14 +1047,13 @@ document.addEventListener('visibilitychange',()=>{
 
 /* CARTE VIDÉO */
 
+
 function makeVideoCard(v,username){
 
   const card=document.createElement('article');
-
   card.className='video-card';
 
   const video=document.createElement('video');
-
   video.src=v.video_url;
   video.controls=true;
   video.loop=true;
@@ -1067,44 +1066,71 @@ function makeVideoCard(v,username){
   },{once:true});
 
   const info=document.createElement('div');
-
   info.className='video-info';
 
   const h=document.createElement('h3');
-
   h.textContent='@'+username;
 
   const p=document.createElement('p');
-
   p.textContent=v.description || v.titre || '';
 
   info.append(h,p);
 
   const actions=document.createElement('div');
-
   actions.className='actions';
 
   const likeBtn=document.createElement('button');
-
   likeBtn.className='action';
-  likeBtn.innerHTML='♡<small>J’aime</small>';
+  likeBtn.innerHTML='♡<small>J’aime (0)</small>';
+
   likeBtn.onclick=()=>toggleLike(v.id,likeBtn);
 
   const commentBtn=document.createElement('button');
-
   commentBtn.className='action';
   commentBtn.innerHTML='💬<small>Commenter</small>';
   commentBtn.onclick=()=>openComments(v.id);
 
   const shareBtn=document.createElement('button');
-
   shareBtn.className='action';
   shareBtn.innerHTML='↗<small>Partager</small>';
   shareBtn.onclick=()=>shareVideo(v.id);
 
   actions.append(likeBtn,commentBtn,shareBtn);
-
   card.append(video,info,actions);
+
+  // Charger le nombre réel de J'aime
+  supabaseClient
+    .from('likes')
+    .select('id',{count:'exact',head:true})
+    .eq('video_id',v.id)
+    .then(({count,error})=>{
+
+      if(!error && card.isConnected){
+        likeBtn.innerHTML='♡<small>J’aime ('+(count || 0)+')</small>';
+      }
+
+    });
+
+  // Vérifier si l'utilisateur a déjà aimé
+  if(currentUser){
+
+    supabaseClient
+      .from('likes')
+      .select('id')
+      .eq('video_id',v.id)
+      .eq('user_id',currentUser.id)
+      .maybeSingle()
+      .then(({data,error})=>{
+
+        if(!error && data){
+          likeBtn.classList.add('liked');
+          likeBtn.innerHTML='♥<small>J’aime ('+
+            likeBtn.textContent.match(/\d+/)?.[0]+
+            ')</small>';
+        }
+
+      });
+  }
 
   return card;
 }
