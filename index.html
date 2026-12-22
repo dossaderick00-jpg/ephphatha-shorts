@@ -383,17 +383,17 @@ function setupVideoAutoplay() {
     entries.forEach(entry => {
       const video = entry.target;
 
-      if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
+     if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
         videos.forEach(other => {
           if (other !== video) other.pause();
         });
 
-        video.muted = true;
+        video.muted = false;
         const promise = video.play();
         if (promise && promise.catch) promise.catch(() => {});
-      } else {
-        video.pause();
-      }
+     } else if (!entry.isIntersecting) {
+  video.pause();
+}
     });
   }, {
     root: feed,
