@@ -677,8 +677,34 @@ async function openComments(videoId){
 
 /* COMPTE DES VUES */
 
+const viewTimers = new WeakMap();
+const countedVideos = new Set();
+
+function startViewTimer(video,videoId){
+  if(countedVideos.has(videoId)) return;
+
+  stopViewTimer(video);
+
+  const timer=setTimeout(()=>{
+    countedVideos.add(videoId);
+    recordView(videoId);
+  },3000);
+
+  viewTimers.set(video,timer);
+}
+
+function stopViewTimer(video){
+  const timer=viewTimers.get(video);
+
+  if(timer){
+    clearTimeout(timer);
+    viewTimers.delete(video);
+  }
+}
+
 async function refreshVideoViewCount(videoId){
-  const {count,error}=await supabaseClient.from('video_views')
+  const {count,error}=await supabaseClient
+    .from('video_views')
     .select('id',{count:'exact',head:true})
     .eq('video_id',videoId);
 
@@ -696,27 +722,35 @@ async function refreshVideoViewCount(videoId){
 }
 
 async function recordView(videoId){
-  const key='ephphatha_seen_'+videoId;
+  const payload={
+    video_id:videoId,
+    user_id:currentUser ? currentUser.id : null,
+    visitor_id:getVisitorId()
+  };
 
-  // Une seule vue par vidéo et par session sur cet appareil
-  if(sessionStorage.getItem(key)) return;
+  const {error}=await supabaseClient
+    .from('video_views')
+    .insert(payload);
 
-  const payload=currentUser
-    ? {video_id:videoId,user_id:currentUser.id}
-    : {video_id:videoId,visitor_id:getVisitorId()};
-
-  const {error}=await supabaseClient.from('video_views').insert(payload);
-
-  if(error){
+  // 23505 signifie que cette personne a déjà été comptée.
+  if(error && error.code!=='23505'){
+    countedVideos.delete(videoId);
     console.warn('Vue non enregistrée :',error.message);
-    return;
   }
 
-  sessionStorage.setItem(key,'1');
   await refreshVideoViewCount(videoId);
 }
 
 function getVisitorId(){
+  let id=localStorage.getItem('ephphatha_shorts_visitor');
+
+  if(!id){
+    id=crypto.randomUUID();
+    localStorage.setItem('ephphatha_shorts_visitor',id);
+  }
+
+  return id;
+}
   let id=localStorage.getItem('ephphatha_shorts_visitor');
 
   if(!id){
