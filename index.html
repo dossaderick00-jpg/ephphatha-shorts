@@ -7,9 +7,46 @@
 <title>EPHPHATHA SHORTS</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}header{height:65px;background:#111;border-bottom:1px solid #292929;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:10}.logo{font-size:21px;font-weight:900;color:#ff303b;letter-spacing:1px}.logo span{color:white}header button,.action{background:none;color:white;border:0;cursor:pointer;font-size:15px}.layout{display:grid;grid-template-columns:220px 1fr 260px;max-width:1250px;margin:auto;gap:20px;padding:20px}nav{position:sticky;top:85px;height:max-content}nav button{display:block;width:100%;text-align:left;padding:16px;border:0;border-radius:10px;background:none;color:white;font-size:16px;cursor:pointer}nav button:hover,nav button.active{background:#292929;color:#ff454f}main{min-width:0}h2{font-size:20px}.feed{max-width:520px;height:calc(100vh - 110px);margin:auto;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior-y:contain}.feed::-webkit-scrollbar{display:none}.video-card{height:650px;min-height:500px;background:#000;border:0;border-radius:8px;overflow:hidden;position:relative;margin:0 0 8px;scroll-snap-align:start;scroll-snap-stop:always}.video-card video{display:block;width:100%;height:100%;object-fit:contain;background:#000}.video-placeholder{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#aaa;text-align:center;padding:25px}.video-placeholder strong{font-size:27px;color:white}.video-placeholder p{line-height:1.6}.video-info{position:absolute;bottom:0;left:0;right:70px;padding:65px 15px 22px;background:linear-gradient(to top,rgba(0,0,0,.95),rgba(0,0,0,.55),transparent);pointer-events:none;z-index:3}.video-info h3{margin:0 0 10px;font-size:17px;font-weight:bold;color:#fff;text-shadow:0 2px 5px #000}.video-info p{font-size:14px;line-height:1.5;margin:0;overflow-wrap:anywhere;color:#fff;text-shadow:0 1px 4px #000}.video-info .view-count{font-size:12px;margin-top:8px;color:#ddd}.actions{position:absolute;right:12px;bottom:100px;display:flex;flex-direction:column;align-items:center;gap:24px;z-index:5}.action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:28px;color:white;background:transparent;border:0;cursor:pointer;text-shadow:0 2px 5px #000}.action small{font-size:11px;font-weight:bold}.action.liked{color:#ff3548}.right-panel{position:sticky;top:85px;height:max-content}.panel{background:#171717;padding:17px;border-radius:13px;margin-bottom:15px}.panel h3{margin-top:0}.ad{border:1px dashed #777;border-radius:9px;text-align:center;padding:28px 10px;color:#aaa;font-size:13px}.primary{background:#ff303b;color:white;border:0;border-radius:8px;padding:12px 17px;cursor:pointer;font-weight:bold}.secondary{background:#292929;color:white;border:1px solid #444;border-radius:8px;padding:10px 14px;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}input,textarea{background:#222;color:white;border:1px solid #444;padding:12px;border-radius:8px;width:100%;margin:8px 0}textarea{min-height:90px;resize:vertical}#uploadPage,#otherPage,#authPanel{display:none;max-width:520px;margin:25px auto;background:#171717;padding:22px;border-radius:13px}.muted{color:#aaa;font-size:13px;line-height:1.5}.status{padding:10px;border-radius:8px;background:#222;color:#ddd;font-size:13px;margin:10px 0}footer{text-align:center;color:#777;padding:25px;font-size:12px}
-.live-container{width:100%;max-width:850px;margin:20px auto;padding:20px;color:white;background:#151515;border-radius:15px}.live-container h2{color:#ff3030;text-align:center}#liveVideoContainer{width:100%;min-height:280px;margin:20px 0;background:#000;border-radius:12px;overflow:hidden;text-align:center;position:relative}#liveLocalVideo{width:100%;min-height:260px;max-height:500px;object-fit:contain}#liveLocalVideo video{width:100%;max-height:500px;object-fit:contain}#liveStatus{padding:12px;color:#ddd}.live-controls{display:grid;gap:12px}.live-controls input{padding:14px;border-radius:8px;border:1px solid #444;background:#222;color:white}.live-controls button{padding:14px;border:0;border-radius:8px;background:#e32636;color:white;font-weight:bold;cursor:pointer}.live-list-item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#222;padding:13px;border-radius:10px;margin:10px 0}.live-list-item strong{display:block;overflow-wrap:anywhere}.live-list-item small{color:#aaa}.live-watch-button{background:#e32636;color:white;border:0;border-radius:7px;padding:10px 14px;font-weight:bold;cursor:pointer;white-space:nowrap}.live-chat{margin-top:18px;background:#202020;padding:14px;border-radius:10px}.live-chat-messages{max-height:220px;overflow:auto;background:#111;padding:10px;border-radius:8px;margin:10px 0}.live-chat-message{padding:7px 0;border-bottom:1px solid #292929;overflow-wrap:anywhere}.live-chat-message small{color:#aaa}.live-chat-form{display:flex;gap:8px;align-items:center}.live-chat-form input{flex:1;min-width:0}.live-chat-form button{padding:12px;background:#e32636;color:#fff;border:0;border-radius:8px;cursor:pointer}.live-note{font-size:12px;color:#aaa;line-height:1.5}
+.live-container{width:100%;max-width:850px;margin:20px auto;padding:20px;color:white;background:#151515;border-radius:15px}.live-container h2{color:#ff3030;text-align:center}#liveStatus{padding:12px;color:#ddd}.live-controls{display:grid;gap:12px}.live-controls input{padding:14px;border-radius:8px;border:1px solid #444;background:#222;color:white}.live-controls button{padding:14px;border:0;border-radius:8px;background:#e32636;color:white;font-weight:bold;cursor:pointer}.live-list-item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#222;padding:13px;border-radius:10px;margin:10px 0}.live-list-item strong{display:block;overflow-wrap:anywhere}.live-list-item small{color:#aaa}.live-watch-button{background:#e32636;color:white;border:0;border-radius:7px;padding:10px 14px;font-weight:bold;cursor:pointer;white-space:nowrap}.live-chat{margin-top:18px;background:#202020;padding:14px;border-radius:10px}.live-chat-messages{max-height:220px;overflow:auto;background:#111;padding:10px;border-radius:8px;margin:10px 0}.live-chat-message{padding:7px 0;border-bottom:1px solid #292929;overflow-wrap:anywhere}.live-chat-message small{color:#aaa}.live-chat-form{display:flex;gap:8px;align-items:center}.live-chat-form input{flex:1;min-width:0}.live-chat-form button{padding:12px;background:#e32636;color:#fff;border:0;border-radius:8px;cursor:pointer}.live-note{font-size:12px;color:#aaa;line-height:1.5}
 @media(max-width:850px){.layout{display:block;padding:10px}nav{position:fixed;bottom:0;top:auto;left:0;right:0;height:62px;background:#111;display:flex;justify-content:space-around;z-index:20;border-top:1px solid #333}nav button{padding:8px 2px;text-align:center;font-size:11px;flex:1}.right-panel{display:none}header{padding:0 12px}.feed{max-width:520px;height:calc(100dvh - 145px)}.video-card{height:calc(100dvh - 145px);min-height:420px;border-radius:8px;margin-bottom:4px;border:0}footer{padding-bottom:80px}.live-container{padding:14px}.live-list-item{align-items:flex-start}.live-chat-form{display:grid}.live-chat-form button{width:100%}}
 /* CORRECTION AFFICHAGE VIDEO AGORA */
+#liveVideoContainer{
+  position:relative;
+  width:100%;
+  height:min(68vh,560px);
+  min-height:320px;
+  margin:20px 0;
+  background:#000;
+  overflow:hidden;
+  border-radius:12px;
+}
+
+#liveLocalVideo{
+  position:relative;
+  width:100%;
+  height:100%;
+  min-height:320px;
+  max-height:none;
+  overflow:hidden;
+  background:#000;
+}
+
+#liveLocalVideo video{
+  display:block !important;
+  position:absolute !important;
+  top:0 !important;
+  left:0 !important;
+  width:100% !important;
+  height:100% !important;
+  object-fit:contain !important;
+  visibility:visible !important;
+  opacity:1 !important;
+}
+
+#liveStatus{
+  padding:12px;
+  color:#ddd;
+}
 #liveVideoContainer{
   position:relative;
   width:100%;
@@ -58,6 +95,37 @@
   padding:12px;
   background:linear-gradient(transparent,rgba(0,0,0,.85));
   pointer-events:none;
+}/* CORRECTION AFFICHAGE VIDEO AGORA */
+#liveVideoContainer{
+  position:relative;
+  width:100%;
+  height:min(68vh,560px);
+  min-height:320px;
+  margin:20px 0;
+  background:#000;
+  overflow:hidden;
+  border-radius:12px;
+}
+
+#liveLocalVideo{
+  position:relative;
+  width:100%;
+  height:100%;
+  min-height:320px;
+  overflow:hidden;
+  background:#000;
+}
+
+#liveLocalVideo video{
+  display:block !important;
+  position:absolute !important;
+  top:0 !important;
+  left:0 !important;
+  width:100% !important;
+  height:100% !important;
+  object-fit:contain !important;
+  visibility:visible !important;
+  opacity:1 !important;
 }</style>
 </head>
 <body>
