@@ -401,7 +401,7 @@ async function renderOtherPage(page){
     <h3>Directs en cours</h3>
     <div id="liveList">Chargement des directs...</div>
   </div>
-`;
+`;} else if(page==='profile'){
     if(!currentUser){
       content.innerHTML=
         '<p>Connecte-toi ou crée un compte pour accéder à ton profil.</p>'+
