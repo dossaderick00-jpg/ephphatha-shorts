@@ -1197,49 +1197,67 @@ async function publish(){
 
 /* J'AIME */
 
-async function toggleLike(videoId,button){
+async function toggleLike(videoId, button){
 
   if(!currentUser) return showAuth('signup');
 
-  const {data:existing,error:findError}=await supabaseClient
-    .from('likes')
-    .select('id')
-    .eq('video_id',videoId)
-    .eq('user_id',currentUser.id)
-    .maybeSingle();
+  if(button.disabled) return;
+  button.disabled = true;
 
-  if(findError) return alert(findError.message);
+  try {
 
-  let result;
-
-  if(existing){
-
-    result=await supabaseClient
+    const {data:existing,error:findError} = await supabaseClient
       .from('likes')
-      .delete()
-      .eq('id',existing.id);
+      .select('id')
+      .eq('video_id',videoId)
+      .eq('user_id',currentUser.id)
+      .maybeSingle();
 
-  }else{
+    if(findError) throw findError;
 
-    result=await supabaseClient
+    if(existing){
+
+      const {error} = await supabaseClient
+        .from('likes')
+        .delete()
+        .eq('id',existing.id);
+
+      if(error) throw error;
+
+    }else{
+
+      const {error} = await supabaseClient
+        .from('likes')
+        .insert({
+          video_id:videoId,
+          user_id:currentUser.id
+        });
+
+      if(error) throw error;
+    }
+
+    const {count,error:countError} = await supabaseClient
       .from('likes')
-      .insert({
-        video_id:videoId,
-        user_id:currentUser.id
-      });
+      .select('id',{count:'exact',head:true})
+      .eq('video_id',videoId);
+
+    if(countError) throw countError;
+
+    button.classList.toggle('liked',!existing);
+
+    button.innerHTML = `
+      ${existing ? '♡' : '♥'}
+      <small>J’aime (${count || 0})</small>
+    `;
+
+  } catch(error) {
+    alert('Erreur J’aime : '+error.message);
+  } finally {
+    button.disabled = false;
   }
-
-  if(result.error) return alert(result.error.message);
-
-  button.classList.toggle('liked',!existing);
-
-  button.innerHTML=existing
-    ? '♡<small>J’aime</small>'
-    : '♥<small>J’aime</small>';
 }
 
-
-/* COMMENTAIRES */
+/* COMMENTAIRES */.
 
 async function openComments(videoId){
 
