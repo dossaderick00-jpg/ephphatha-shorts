@@ -58,6 +58,62 @@ header{padding:0 12px}
 .feed{max-width:520px;height:calc(100dvh - 145px)}
 .video-card{height:calc(100dvh - 145px);min-height:420px;border-radius:8px;margin-bottom:4px;border:0}
 footer{padding-bottom:80px}
+}.live-container {
+  width: 100%;
+  max-width: 850px;
+  margin: 20px auto;
+  padding: 20px;
+  color: white;
+  background: #151515;
+  border-radius: 15px;
+}
+
+.live-container h2 {
+  color: #ff3030;
+  text-align: center;
+}
+
+#liveVideoContainer {
+  width: 100%;
+  min-height: 280px;
+  margin: 20px 0;
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
+  text-align: center;
+}
+
+#liveLocalVideo {
+  width: 100%;
+  max-height: 500px;
+  object-fit: contain;
+}
+
+.live-controls {
+  display: grid;
+  gap: 12px;
+}
+
+.live-controls input {
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid #444;
+  background: #222;
+  color: white;
+}
+
+.live-controls button {
+  padding: 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #e32636;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#liveList {
+  margin-top: 15px;
 }
 </style>
 </head>
@@ -315,8 +371,37 @@ async function renderOtherPage(page){
   const content=document.getElementById('pageContent');
 
   if(page==='live'){
-    content.innerHTML='<p>Les directs seront bientôt disponibles sur EPHPHATHA SHORTS. La diffusion LIVE nécessitera une infrastructure dédiée.</p>';
-  }else if(page==='profile'){
+  content.innerHTML = `
+  <div class="live-container">
+    <h2>🔴 EPHPHATHA LIVE</h2>
+    <p>Partage tes moments en direct avec la communauté.</p>
+
+    <div id="liveVideoContainer">
+      <video id="liveLocalVideo" autoplay playsinline muted></video>
+      <p id="liveStatus">Aucun direct sélectionné.</p>
+    </div>
+
+    <div class="live-controls">
+      <input
+        type="text"
+        id="liveTitle"
+        placeholder="Donne un titre à ton direct"
+        maxlength="100"
+      >
+
+      <button id="startLiveBtn" onclick="startEphphathaLive()">
+        🔴 DÉMARRER UN LIVE
+      </button>
+
+      <button id="stopLiveBtn" onclick="stopEphphathaLive()" hidden>
+        ⏹ ARRÊTER MON LIVE
+      </button>
+    </div>
+
+    <h3>Directs en cours</h3>
+    <div id="liveList">Chargement des directs...</div>
+  </div>
+`;
     if(!currentUser){
       content.innerHTML=
         '<p>Connecte-toi ou crée un compte pour accéder à ton profil.</p>'+
