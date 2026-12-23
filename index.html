@@ -151,7 +151,7 @@ localTracks.push(videoTrack);
       tokenData.channel,
       tokenData.token,
       tokenData.uid
-    );
+    );liveStatus('Connexion Agora réussie. Publication de la vidéo et du son...');
 
     // Afficher la caméra localement
     const videoBox=document.getElementById('liveLocalVideo');
@@ -162,7 +162,7 @@ localTracks.push(videoTrack);
     }
 
     // Publier le son ET l'image
-    await agoraClient.publish([audioTrack,videoTrack]);
+    await agoraClient.publish([audioTrack,videoTrack]);liveStatus('🔴 EPHPHATHA LIVE EST EN DIRECT !');
 
     currentLiveId=live.id;
     currentLiveChannel=live.channel;
