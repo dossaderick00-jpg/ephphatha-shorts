@@ -54,6 +54,7 @@ async function getLiveToken(liveId,role){
   );
 
   console.log('Réponse Agora :',data);
+  liveStatus('Réponse serveur : '+JSON.stringify({data,error}));
   console.log('Erreur Agora :',error);
 
   if(error){
