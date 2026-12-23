@@ -125,7 +125,7 @@ localTracks.push(videoTrack);
 
     const title=(document.getElementById('liveTitle')?.value||'Direct EPHPHATHA').trim().slice(0,100)||'Direct EPHPHATHA';
     const channel='eph_'+crypto.randomUUID().replace(/-/g,'');
-
+liveStatus('Enregistrement du direct dans Supabase...');
     const {data:live,error}=await supabaseClient
       .from('live_sessions')
       .insert({
@@ -140,9 +140,9 @@ localTracks.push(videoTrack);
     if(error)throw error;
 
     createdLiveId=live.id;
-
+liveStatus('Direct enregistré. Récupération du jeton Agora...');
     const tokenData=await getLiveToken(live.id,'publisher');
-
+liveStatus('Jeton reçu. Connexion au serveur Agora...');
     agoraClient=AgoraRTC.createClient({mode:'live',codec:'vp8'});
     await agoraClient.setClientRole('host');
 
