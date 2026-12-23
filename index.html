@@ -40,6 +40,37 @@ function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':
 /* ÉTAT LIVE */
 let agoraClient=null,localTracks=[],currentLiveId=null,currentLiveChannel=null,isLiveHost=false,selectedLiveId=null,liveRefreshTimer=null,liveChatTimer=null,liveBusy=false,liveChatBusy=false;
 function liveStatus(message){const el=document.getElementById('liveStatus');if(el)el.textContent=message;}
+async function getLiveToken(liveId,role){
+  console.log('EPHPHATHA : demande du jeton Agora');
+
+  const {data,error}=await supabaseClient.functions.invoke(
+    AGORA_TOKEN_FUNCTION,
+    {
+      body:{
+        live_id:liveId,
+        role:role
+      }
+    }
+  );
+
+  console.log('Réponse Agora :',data);
+  console.log('Erreur Agora :',error);
+
+  if(error){
+    throw new Error('Erreur de récupération du jeton : '+error.message);
+  }
+
+  if(!data){
+    throw new Error('Agora ne retourne aucune donnée.');
+  }
+
+  if(!data.success || !data.appId || !data.token || !data.channel || data.uid===undefined){
+    throw new Error('Réponse du jeton incomplète : '+JSON.stringify(data));
+  }
+
+  return data;
+}
+
 function stopLivePolling(){if(liveRefreshTimer){clearInterval(liveRefreshTimer);liveRefreshTimer=null;}if(liveChatTimer){clearInterval(liveChatTimer);liveChatTimer=null;}}
 function startLivePolling(){if(liveRefreshTimer)clearInterval(liveRefreshTimer);loadLiveSessions();liveRefreshTimer=setInterval(()=>{if(document.getElementById('otherPage').style.display!=='none'&&document.getElementById('pageTitle').textContent.includes('LIVE'))loadLiveSessions();},12000);}
 
@@ -119,7 +150,6 @@ localTracks.push(videoTrack);
 
 liveStatus('✅ Caméra activée ! Préparation du direct...');
 
-localTracks.push(videoTrack);
     audioTrack.setEnabled(true);
     videoTrack.setEnabled(true);
 
