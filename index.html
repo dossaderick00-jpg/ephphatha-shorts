@@ -185,12 +185,24 @@ liveStatus('Jeton reçu. Connexion au serveur Agora...');
     );liveStatus('Connexion Agora réussie. Publication de la vidéo et du son...');
 
     // Afficher la caméra localement
-    const videoBox=document.getElementById('liveLocalVideo');
+  const videoBox=document.getElementById('liveLocalVideo');
 
-    if(videoBox){
-      videoBox.innerHTML='';
-      videoTrack.play(videoBox);
-    }
+if(!videoBox){
+  throw new Error('Fenêtre vidéo introuvable.');
+}
+
+videoBox.innerHTML='';
+videoBox.style.display='block';
+videoBox.style.width='100%';
+videoBox.style.height='400px';
+videoBox.style.minHeight='400px';
+videoBox.style.background='#000';
+videoBox.style.position='relative';
+
+videoTrack.play(videoBox);
+
+console.log('Caméra Agora :',videoTrack.getMediaStreamTrack().readyState);
+console.log('Caméra activée :',videoTrack.getMediaStreamTrack().enabled);
 
     // Publier le son ET l'image
     await agoraClient.publish([audioTrack,videoTrack]);liveStatus('🔴 EPHPHATHA LIVE EST EN DIRECT !');
