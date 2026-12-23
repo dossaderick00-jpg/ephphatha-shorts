@@ -38,8 +38,35 @@ function setStatus(id,message){const el=document.getElementById(id);if(el)el.tex
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 /* ÉTAT LIVE */
+  let liveAudioTrack=null;
+let liveMicEnabled=true;
 let agoraClient=null,localTracks=[],currentLiveId=null,currentLiveChannel=null,isLiveHost=false,selectedLiveId=null,liveRefreshTimer=null,liveChatTimer=null,liveBusy=false,liveChatBusy=false;
 function liveStatus(message){const el=document.getElementById('liveStatus');if(el)el.textContent=message;}
+  async function toggleLiveMicrophone(){
+  if(!liveAudioTrack || !isLiveHost)return;
+
+  try{
+    liveMicEnabled=!liveMicEnabled;
+
+    await liveAudioTrack.setEnabled(liveMicEnabled);
+
+    const btn=document.getElementById('liveMicBtn');
+
+    if(btn){
+      btn.textContent=liveMicEnabled
+        ? '🎤 COUPER LE MICRO'
+        : '🔇 RÉACTIVER LE MICRO';
+    }
+
+    liveStatus(liveMicEnabled
+      ? '🔴 LIVE ACTIF : microphone activé.'
+      : '🔴 LIVE ACTIF : microphone coupé.');
+
+  }catch(error){
+    console.error('Erreur microphone :',error);
+    alert('Impossible de modifier le microphone.');
+  }
+}
 async function getLiveToken(liveId,role){
   console.log('EPHPHATHA : demande du jeton Agora');
 
@@ -86,7 +113,8 @@ function updateHeader(){document.getElementById('profileButton').textContent=cur
 async function signOut(){if(isLiveHost&&currentLiveId){alert('Arrête ton direct avant de te déconnecter.');showPage('live');return;}const {error}=await supabaseClient.auth.signOut();if(error)alert(error.message);await refreshSession();showPage('home');}
 
 /* AUTRES PAGES */
-async function renderOtherPage(page){const content=document.getElementById('pageContent');if(page==='live'){content.innerHTML=`<div class="live-container"><h2>🔴 EPHPHATHA LIVE</h2><p>Partage tes moments en direct avec la communauté.</p><div id="liveVideoContainer"><div id="liveLocalVideo"></div><p id="liveStatus">Aucun direct sélectionné.</p></div><div class="live-controls"><input type="text" id="liveTitle" placeholder="Donne un titre à ton direct" maxlength="100"><button id="startLiveBtn" onclick="startEphphathaLive()">🔴 DÉMARRER UN LIVE</button><button id="stopLiveBtn" onclick="stopEphphathaLive()" hidden>⏹ ARRÊTER MON LIVE</button></div><p class="live-note">Pour diffuser, autorise l’accès à ta caméra et à ton microphone. Garde cette page ouverte pendant ton direct. Les visiteurs peuvent regarder sans compte ; la connexion est nécessaire pour commenter.</p><h3>Directs en cours</h3><div id="liveList">Chargement des directs...</div><div id="liveChat" class="live-chat" hidden><h3>💬 Discussion du direct</h3><div id="liveChatMessages" class="live-chat-messages"></div><div class="live-chat-form"><input id="liveChatInput" maxlength="500" placeholder="Écris un commentaire..."><button onclick="sendLiveComment()">Envoyer</button></div><p id="liveChatStatus" class="live-note"></p></div></div>`;startLivePolling();if(isLiveHost&&currentLiveId){document.getElementById('startLiveBtn').hidden=true;document.getElementById('stopLiveBtn').hidden=false;liveStatus('Tu es en direct. Garde cette page ouverte.');}}else if(page==='profile'){if(!currentUser){content.innerHTML='<p>Connecte-toi ou crée un compte pour accéder à ton profil.</p><button class="primary" onclick="showAuth(\'signup\')">Créer un compte</button> <button class="secondary" onclick="showAuth(\'login\')">Se connecter</button>';}else{const {data:profile}=await supabaseClient.from('profiles').select('*').eq('id',currentUser.id).maybeSingle();content.innerHTML=`<p><strong>${escapeHtml(profile?.username||currentUser.email.split('@')[0])}</strong></p><p class="muted">${escapeHtml(currentUser.email)}</p><p>${escapeHtml(profile?.bio||'Aucune biographie pour le moment.')}</p><button class="secondary" onclick="signOut()">Se déconnecter</button>`;}}else content.innerHTML='<p>Découvre les vidéos et les créateurs de notre communauté dans le fil d’accueil.</p><button class="primary" onclick="showPage(\'home\')">Voir les vidéos</button>';}
+async function renderOtherPage(page){const content=document.getElementById('pageContent');if(page==='live'){content.innerHTML=`<div class="live-container"><h2>🔴 EPHPHATHA LIVE</h2><p>Partage tes moments en direct avec la communauté.</p><div id="liveVideoContainer"><div id="liveLocalVideo"></div><p id="liveStatus">Aucun direct sélectionné.</p></div><div class="live-controls"><input type="text" id="liveTitle" placeholder="Donne un titre à ton direct" maxlength="100"><button id="startLiveBtn" onclick="startEphphathaLive()">🔴 DÉMARRER UN LIVE</button><button id="liveMicBtn" onclick="toggleLiveMicrophone()" hidden>🎤 COUPER LE MICRO</button>
+<button id="stopLiveBtn" onclick="stopEphphathaLive()" hidden>⏹ ARRÊTER MON LIVE</button></div><p class="live-note">Pour diffuser, autorise l’accès à ta caméra et à ton microphone. Garde cette page ouverte pendant ton direct. Les visiteurs peuvent regarder sans compte ; la connexion est nécessaire pour commenter.</p><h3>Directs en cours</h3><div id="liveList">Chargement des directs...</div><div id="liveChat" class="live-chat" hidden><h3>💬 Discussion du direct</h3><div id="liveChatMessages" class="live-chat-messages"></div><div class="live-chat-form"><input id="liveChatInput" maxlength="500" placeholder="Écris un commentaire..."><button onclick="sendLiveComment()">Envoyer</button></div><p id="liveChatStatus" class="live-note"></p></div></div>`;startLivePolling();if(isLiveHost&&currentLiveId){document.getElementById('startLiveBtn').hidden=true;document.getElementById('stopLiveBtn').hidden=false;liveStatus('Tu es en direct. Garde cette page ouverte.');}}else if(page==='profile'){if(!currentUser){content.innerHTML='<p>Connecte-toi ou crée un compte pour accéder à ton profil.</p><button class="primary" onclick="showAuth(\'signup\')">Créer un compte</button> <button class="secondary" onclick="showAuth(\'login\')">Se connecter</button>';}else{const {data:profile}=await supabaseClient.from('profiles').select('*').eq('id',currentUser.id).maybeSingle();content.innerHTML=`<p><strong>${escapeHtml(profile?.username||currentUser.email.split('@')[0])}</strong></p><p class="muted">${escapeHtml(currentUser.email)}</p><p>${escapeHtml(profile?.bio||'Aucune biographie pour le moment.')}</p><button class="secondary" onclick="signOut()">Se déconnecter</button>`;}}else content.innerHTML='<p>Découvre les vidéos et les créateurs de notre communauté dans le fil d’accueil.</p><button class="primary" onclick="showPage(\'home\')">Voir les vidéos</button>';}
 
 /* SYSTÈME LIVE AGORA */
 
@@ -132,6 +160,8 @@ const audioTrack=await Promise.race([
 ]);
 
 localTracks.push(audioTrack);
+liveAudioTrack=audioTrack;
+liveMicEnabled=true;
 
 liveStatus('🎤 Microphone activé. 📷 Activation de la caméra...');
 
@@ -213,7 +243,12 @@ console.log('Caméra activée :',videoTrack.getMediaStreamTrack().enabled);
     selectedLiveId=live.id;
 
     if(startBtn)startBtn.hidden=true;
+const micBtn=document.getElementById('liveMicBtn');
 
+if(micBtn){
+  micBtn.hidden=false;
+  micBtn.textContent='🎤 COUPER LE MICRO';
+}
     const stopBtn=document.getElementById('stopLiveBtn');
     if(stopBtn)stopBtn.hidden=false;
 
