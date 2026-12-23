@@ -103,16 +103,21 @@ localTracks.push(audioTrack);
 
 liveStatus('🎤 Microphone activé. 📷 Activation de la caméra...');
 
+liveStatus('📷 Demande d’accès à la caméra...');
+
 const videoTrack=await Promise.race([
   AgoraRTC.createCameraVideoTrack({
-    cameraId:camera.deviceId,
-    encoderConfig:'720p_2'
+    cameraId:camera.deviceId
   }),
   new Promise((_,reject)=>setTimeout(
-    ()=>reject(new Error('La caméra ne répond pas après 15 secondes.')),
+    ()=>reject(new Error('La caméra ne répond pas après 15 secondes. Vérifie si elle est utilisée par une autre application.')),
     15000
   ))
 ]);
+
+localTracks.push(videoTrack);
+
+liveStatus('✅ Caméra activée ! Préparation du direct...');
 
 localTracks.push(videoTrack);
     audioTrack.setEnabled(true);
