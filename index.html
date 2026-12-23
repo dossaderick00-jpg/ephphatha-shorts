@@ -85,18 +85,36 @@ async function startEphphathaLive(){
     liveStatus('Activation de la caméra et du microphone...');
 
     // Créer séparément les deux pistes
-    const audioTrack=await AgoraRTC.createMicrophoneAudioTrack({
-      microphoneId:microphone.deviceId,
-      encoderConfig:'music_standard'
-    });
+    
+liveStatus('🎤 Activation du microphone...');
 
-    const videoTrack=await AgoraRTC.createCameraVideoTrack({
-      cameraId:camera.deviceId,
-      encoderConfig:'720p_2'
-    });
+const audioTrack=await Promise.race([
+  AgoraRTC.createMicrophoneAudioTrack({
+    microphoneId:microphone.deviceId,
+    encoderConfig:'music_standard'
+  }),
+  new Promise((_,reject)=>setTimeout(
+    ()=>reject(new Error('Le microphone ne répond pas après 15 secondes.')),
+    15000
+  ))
+]);
 
-    localTracks=[audioTrack,videoTrack];
+localTracks.push(audioTrack);
 
+liveStatus('🎤 Microphone activé. 📷 Activation de la caméra...');
+
+const videoTrack=await Promise.race([
+  AgoraRTC.createCameraVideoTrack({
+    cameraId:camera.deviceId,
+    encoderConfig:'720p_2'
+  }),
+  new Promise((_,reject)=>setTimeout(
+    ()=>reject(new Error('La caméra ne répond pas après 15 secondes.')),
+    15000
+  ))
+]);
+
+localTracks.push(videoTrack);
     audioTrack.setEnabled(true);
     videoTrack.setEnabled(true);
 
