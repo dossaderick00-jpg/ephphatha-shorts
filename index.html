@@ -617,7 +617,29 @@ const {data:live,error}=await supabaseClient
 liveStatus('Direct enregistré. Récupération du jeton Agora...');
     const tokenData=await getLiveToken(live.id,'publisher');
 liveStatus('Jeton reçu. Connexion au serveur Agora...');
-    agoraClient=AgoraRTC.createClient({mode:'live',codec:'vp8'});
+    agoraClient=AgoraRTC.createClient({mode:'live',codec:'vp8'});// RECEVOIR LE SON DES PARTICIPANTS DU LIVE
+agoraClient.on('user-published',async(user,mediaType)=>{
+  try{
+    await agoraClient.subscribe(user,mediaType);
+
+    if(mediaType==='audio' && user.audioTrack){
+      user.audioTrack.play();
+      console.log('Son du participant reçu :',user.uid);
+      liveStatus('🎤 Un participant parle dans le direct.');
+    }
+
+  }catch(error){
+    console.error('Erreur réception audio participant :',error);
+  }
+});
+
+agoraClient.on('user-unpublished',(user,mediaType)=>{
+  console.log('Piste arrêtée :',mediaType,user.uid);
+});
+
+agoraClient.on('user-left',(user)=>{
+  console.log('Participant déconnecté :',user.uid);
+});
     await agoraClient.setClientRole('host');
 
     await agoraClient.join(
