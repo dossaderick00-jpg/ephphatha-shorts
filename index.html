@@ -66,7 +66,9 @@ let agoraClient=null,localTracks=[],currentLiveId=null,currentLiveChannel=null,i
 function liveStatus(message){
   const el=document.getElementById('liveStatus');
   if(el)el.textContent=message;
-}async function setLiveSpeakersPermission(allowed){
+}
+
+async function setLiveSpeakersPermission(allowed){
   if(!isLiveHost || !currentLiveId || !currentUser){
     alert('Seul le diffuseur peut contrôler les microphones.');
     return;
@@ -78,6 +80,19 @@ function liveStatus(message){
   try{
     if(allowBtn)allowBtn.disabled=true;
     if(blockBtn)blockBtn.disabled=true;
+
+    const {data:liveInfo,error:liveInfoError}=await supabaseClient
+      .from('live_sessions')
+      .select('status,mode')
+      .eq('id',currentLiveId)
+      .eq('host_id',currentUser.id)
+      .single();
+
+    if(liveInfoError)throw liveInfoError;
+    if(liveInfo.status!=='live')throw new Error('Ce direct est terminé.');
+    if(allowed && liveInfo.mode!=='participatory'){
+      throw new Error('Les microphones sont disponibles uniquement en mode participatif.');
+    }
 
     const {error}=await supabaseClient
       .from('live_sessions')
@@ -535,7 +550,14 @@ function listenLivePermission(liveId){
         }
 
         if(!allowed){
-          await reconnectParticipantAsAudience();
+          if(participantMicEnabled){
+            await reconnectParticipantAsAudience();
+          }else if(btn){
+            btn.disabled=true;
+            btn.textContent='🔒 MICRO BLOQUÉ PAR LE DIFFUSEUR';
+          }
+
+          liveStatus('🔇 Le diffuseur a bloqué les microphones.');
           return;
         }
 
