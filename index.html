@@ -479,19 +479,27 @@ liveStatus('✅ Caméra activée ! Préparation du direct...');
     audioTrack.setEnabled(true);
     videoTrack.setEnabled(true);
 
-    const title=(document.getElementById('liveTitle')?.value||'Direct EPHPHATHA').trim().slice(0,100)||'Direct EPHPHATHA';
-    const channel='eph_'+crypto.randomUUID().replace(/-/g,'');
+  
+const title=(document.getElementById('liveTitle')?.value||'Direct EPHPHATHA').trim().slice(0,100)||'Direct EPHPHATHA';
+
+const mode=document.getElementById('liveMode')?.value||'host_only';
+
+const channel='eph_'+crypto.randomUUID().replace(/-/g,'');
+
 liveStatus('Enregistrement du direct dans Supabase...');
-    const {data:live,error}=await supabaseClient
-      .from('live_sessions')
-      .insert({
-        host_id:currentUser.id,
-        channel,
-        title,
-        status:'live'
-      })
-      .select('id,channel,title')
-      .single();
+
+const {data:live,error}=await supabaseClient
+  .from('live_sessions')
+  .insert({
+    host_id:currentUser.id,
+    channel,
+    title,
+    mode,
+    status:'live'
+  })
+  .select('id,channel,title,mode')
+  .single();
+
 
     if(error)throw error;
 
