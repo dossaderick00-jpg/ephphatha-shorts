@@ -198,10 +198,9 @@ async function stopEphphathaLive(){
     if(stopBtn)stopBtn.disabled=false;
   }
 }
-
+async function getLiveToken(liveId,role){
   console.log('EPHPHATHA : demande du jeton Agora');
-
-  const {data,error}=await supabaseClient.functions.invoke(
+ const {data,error}=await supabaseClient.functions.invoke(
     AGORA_TOKEN_FUNCTION,
     {
       body:{
