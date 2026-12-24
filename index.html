@@ -341,12 +341,12 @@ async function joinLive(liveId){
       throw new Error('Ce direct est déjà terminé.');
     }
 
-    const participatory = live.mode==='participatory';
-    const canSpeak = participatory && !!currentUser;
+    const participatory=live.mode==='participatory';
+    const canSpeak=participatory && !!currentUser;
 
     const tokenData=await getLiveToken(
       live.id,
-      canSpeak ? 'publisher' : 'subscriber'
+      canSpeak?'publisher':'subscriber'
     );
 
     const videoBox=document.getElementById('liveLocalVideo');
@@ -382,7 +382,6 @@ async function joinLive(liveId){
         if(mediaType==='audio' && user.audioTrack){
           user.audioTrack.play();
         }
-
       }catch(error){
         console.error('Erreur réception du direct :',error);
         liveStatus('Erreur de réception : '+error.message);
@@ -398,7 +397,7 @@ async function joinLive(liveId){
     });
 
     await agoraClient.setClientRole(
-      canSpeak ? 'host' : 'audience'
+      canSpeak?'host':'audience'
     );
 
     await agoraClient.join(
@@ -413,7 +412,8 @@ async function joinLive(liveId){
     currentLiveChannel=live.channel;
     isLiveHost=false;
 
-    const participantMicBtn=document.getElementById('participantMicBtn');
+    const participantMicBtn=
+      document.getElementById('participantMicBtn');
 
     if(participantMicBtn){
       participantMicBtn.hidden=!canSpeak;
@@ -437,107 +437,7 @@ async function joinLive(liveId){
       agoraClient=null;
     }
 
-    alert('Erreur pour regarder le direct : '+error.message);
-
-  }finally{
-    liveBusy=false;
-  }
-}
-{
-  if(liveBusy)return;
-
-  liveBusy=true;
-
-  try{
-    liveStatus('Connexion au direct en cours...');
-
-    const {data:live,error}=await supabaseClient
-      .from('live_sessions')
-      .select('id,channel,title,status')
-      .eq('id',liveId)
-      .single();
-
-    if(error)throw error;
-
-    if(live.status!=='live'){
-      throw new Error('Ce direct est déjà terminé.');
-    }
-
-    // Récupérer le jeton du spectateur
-    const tokenData=await getLiveToken(live.id,'subscriber');
-
-    // Préparer la fenêtre vidéo
-    const videoBox=document.getElementById('liveLocalVideo');
-
-    if(!videoBox)throw new Error('Fenêtre vidéo introuvable.');
-
-    videoBox.innerHTML='';
-    videoBox.style.display='block';
-    videoBox.style.width='100%';
-    videoBox.style.minHeight='280px';
-    videoBox.style.background='#000';
-
-    const remoteBox=document.createElement('div');
-    remoteBox.id='liveRemoteVideo';
-    remoteBox.style.width='100%';
-    remoteBox.style.minHeight='280px';
-    videoBox.appendChild(remoteBox);
-
-    // Créer la connexion spectateur
-    agoraClient=AgoraRTC.createClient({
-      mode:'live',
-      codec:'vp8'
-    });
-
-    agoraClient.on('user-published',async(user,mediaType)=>{
-      try{
-        await agoraClient.subscribe(user,mediaType);
-
-        if(mediaType==='video' && user.videoTrack){
-          user.videoTrack.play(remoteBox);
-          liveStatus('🔴 Tu regardes le direct EPHPHATHA.');
-        }
-
-        if(mediaType==='audio' && user.audioTrack){
-          user.audioTrack.play();
-        }
-
-      }catch(error){
-        console.error('Erreur réception du direct :',error);
-        liveStatus('Erreur de réception : '+error.message);
-      }
-    });
-
-    agoraClient.on('user-unpublished',(user,mediaType)=>{
-      console.log('Piste arrêtée :',mediaType);
-    });
-
-    agoraClient.on('user-left',()=>{
-      liveStatus('Le diffuseur a quitté le direct.');
-    });
-
-    await agoraClient.setClientRole('audience');
-
-    await agoraClient.join(
-      tokenData.appId,
-      tokenData.channel,
-      tokenData.token,
-      tokenData.uid
-    );
-
-    selectedLiveId=live.id;
-
-    liveStatus('Connexion réussie. En attente de la vidéo du diffuseur...');
-
-  }catch(error){
-    console.error('Erreur spectateur EPHPHATHA :',error);
-    liveStatus('Impossible de regarder le direct : '+error.message);
-
-    if(agoraClient){
-      try{await agoraClient.leave();}catch(e){}
-      agoraClient=null;
-    }
-
+    selectedLiveId=null;
     alert('Erreur pour regarder le direct : '+error.message);
 
   }finally{
@@ -545,7 +445,18 @@ async function joinLive(liveId){
   }
 }
 
-function stopLivePolling(){if(liveRefreshTimer){clearInterval(liveRefreshTimer);liveRefreshTimer=null;}if(liveChatTimer){clearInterval(liveChatTimer);liveChatTimer=null;}}
+/* ARRÊTER LE RAFRAÎCHISSEMENT DES DIRECTS */
+function stopLivePolling(){
+  if(liveRefreshTimer){
+    clearInterval(liveRefreshTimer);
+    liveRefreshTimer=null;
+  }
+
+  if(liveChatTimer){
+    clearInterval(liveChatTimer);
+    liveChatTimer=null;
+  }
+}
 
 /* CHARGER LES DIRECTS EN COURS */
 async function loadLiveSessions(){
