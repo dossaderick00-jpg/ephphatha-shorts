@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+f<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -230,6 +230,44 @@ async function getLiveToken(liveId,role){
 }
 
 function stopLivePolling(){if(liveRefreshTimer){clearInterval(liveRefreshTimer);liveRefreshTimer=null;}if(liveChatTimer){clearInterval(liveChatTimer);liveChatTimer=null;}}
+
+/* CHARGER LES DIRECTS EN COURS */
+async function loadLiveSessions(){
+  const liveList=document.getElementById('liveList');
+  if(!liveList)return;
+
+  liveList.textContent='Chargement des directs...';
+
+  try{
+    const {data,error}=await supabaseClient
+      .from('live_sessions')
+      .select('id,host_id,channel,title,status,created_at')
+      .eq('status','live')
+      .order('created_at',{ascending:false});
+
+    if(error)throw error;
+
+    if(!data || data.length===0){
+      liveList.innerHTML='<p>Aucun direct en cours pour le moment.</p>';
+      return;
+    }
+
+    liveList.innerHTML=data.map(live=>`
+      <div class="live-card">
+        <h4>🔴 ${escapeHtml(live.title||'Direct EPHPHATHA')}</h4>
+        <p>Direct en cours</p>
+        <p>Début : ${new Date(live.created_at).toLocaleString('fr-FR')}</p>
+        <button onclick="joinLive('${live.id}')">
+          ▶ REGARDER LE DIRECT
+        </button>
+      </div>
+    `).join('');
+
+  }catch(error){
+    console.error('Erreur chargement des directs :',error);
+    liveList.textContent='Impossible de charger les directs : '+error.message;
+  }
+}
 function startLivePolling(){if(liveRefreshTimer)clearInterval(liveRefreshTimer);loadLiveSessions();liveRefreshTimer=setInterval(()=>{if(document.getElementById('otherPage').style.display!=='none'&&document.getElementById('pageTitle').textContent.includes('LIVE'))loadLiveSessions();},12000);}
 
 /* NAVIGATION */
