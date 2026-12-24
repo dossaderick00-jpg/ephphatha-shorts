@@ -246,7 +246,130 @@ async function getLiveToken(liveId,role){
   return data;
 }
 
+
 async function joinLive(liveId){
+  if(liveBusy)return;
+
+  liveBusy=true;
+
+  try{
+    liveStatus('Connexion au direct en cours...');
+
+    const {data:live,error}=await supabaseClient
+      .from('live_sessions')
+      .select('id,channel,title,status,mode')
+      .eq('id',liveId)
+      .single();
+
+    if(error)throw error;
+
+    if(live.status!=='live'){
+      throw new Error('Ce direct est déjà terminé.');
+    }
+
+    const participatory = live.mode==='participatory';
+    const canSpeak = participatory && !!currentUser;
+
+    const tokenData=await getLiveToken(
+      live.id,
+      canSpeak ? 'publisher' : 'subscriber'
+    );
+
+    const videoBox=document.getElementById('liveLocalVideo');
+
+    if(!videoBox)throw new Error('Fenêtre vidéo introuvable.');
+
+    videoBox.innerHTML='';
+    videoBox.style.display='block';
+    videoBox.style.width='100%';
+    videoBox.style.minHeight='280px';
+    videoBox.style.background='#000';
+
+    const remoteBox=document.createElement('div');
+    remoteBox.id='liveRemoteVideo';
+    remoteBox.style.width='100%';
+    remoteBox.style.minHeight='280px';
+    videoBox.appendChild(remoteBox);
+
+    agoraClient=AgoraRTC.createClient({
+      mode:'live',
+      codec:'vp8'
+    });
+
+    agoraClient.on('user-published',async(user,mediaType)=>{
+      try{
+        await agoraClient.subscribe(user,mediaType);
+
+        if(mediaType==='video' && user.videoTrack){
+          user.videoTrack.play(remoteBox);
+          liveStatus('🔴 Tu regardes le direct EPHPHATHA.');
+        }
+
+        if(mediaType==='audio' && user.audioTrack){
+          user.audioTrack.play();
+        }
+
+      }catch(error){
+        console.error('Erreur réception du direct :',error);
+        liveStatus('Erreur de réception : '+error.message);
+      }
+    });
+
+    agoraClient.on('user-unpublished',(user,mediaType)=>{
+      console.log('Piste arrêtée :',mediaType);
+    });
+
+    agoraClient.on('user-left',()=>{
+      liveStatus('Un participant a quitté le direct.');
+    });
+
+    await agoraClient.setClientRole(
+      canSpeak ? 'host' : 'audience'
+    );
+
+    await agoraClient.join(
+      tokenData.appId,
+      tokenData.channel,
+      tokenData.token,
+      tokenData.uid
+    );
+
+    selectedLiveId=live.id;
+    currentLiveId=live.id;
+    currentLiveChannel=live.channel;
+    isLiveHost=false;
+
+    const participantMicBtn=document.getElementById('participantMicBtn');
+
+    if(participantMicBtn){
+      participantMicBtn.hidden=!canSpeak;
+      participantMicBtn.textContent='🎤 ACTIVER MON MICRO';
+    }
+
+    if(canSpeak){
+      liveStatus('Connexion réussie. Tu peux activer ton microphone.');
+    }else if(participatory){
+      liveStatus('Tu regardes le direct. Connecte-toi pour pouvoir parler.');
+    }else{
+      liveStatus('🔴 Tu regardes le direct EPHPHATHA.');
+    }
+
+  }catch(error){
+    console.error('Erreur spectateur EPHPHATHA :',error);
+    liveStatus('Impossible de regarder le direct : '+error.message);
+
+    if(agoraClient){
+      try{await agoraClient.leave();}catch(e){}
+      agoraClient=null;
+    }
+
+    alert('Erreur pour regarder le direct : '+error.message);
+
+  }finally{
+    liveBusy=false;
+  }
+}
+{
   if(liveBusy)return;
 
   liveBusy=true;
