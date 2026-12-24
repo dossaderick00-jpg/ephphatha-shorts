@@ -179,6 +179,7 @@ async function toggleLiveCamera(){
 }
 
 // NETTOYER LA CONNEXION AGORA
+
 async function cleanupAgora(){
   try{
     if(agoraClient){
@@ -195,6 +196,15 @@ async function cleanupAgora(){
       }
     }
 
+    if(participantAudioTrack){
+      try{
+        participantAudioTrack.stop();
+        participantAudioTrack.close();
+      }catch(error){
+        console.warn('Fermeture micro participant :',error);
+      }
+    }
+
     localTracks.forEach(track=>{
       try{
         track.stop();
@@ -208,6 +218,8 @@ async function cleanupAgora(){
     localTracks=[];
     liveAudioTrack=null;
     liveVideoTrack=null;
+    participantAudioTrack=null;
+    participantMicEnabled=false;
     liveMicEnabled=true;
     liveCameraEnabled=true;
     agoraClient=null;
