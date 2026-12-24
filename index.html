@@ -66,6 +66,44 @@ let agoraClient=null,localTracks=[],currentLiveId=null,currentLiveChannel=null,i
 function liveStatus(message){
   const el=document.getElementById('liveStatus');
   if(el)el.textContent=message;
+}async function setLiveSpeakersPermission(allowed){
+  if(!isLiveHost || !currentLiveId || !currentUser){
+    alert('Seul le diffuseur peut contrôler les microphones.');
+    return;
+  }
+
+  const allowBtn=document.getElementById('allowSpeakersBtn');
+  const blockBtn=document.getElementById('blockSpeakersBtn');
+
+  try{
+    if(allowBtn)allowBtn.disabled=true;
+    if(blockBtn)blockBtn.disabled=true;
+
+    const {error}=await supabaseClient
+      .from('live_sessions')
+      .update({speakers_allowed:allowed})
+      .eq('id',currentLiveId)
+      .eq('host_id',currentUser.id);
+
+    if(error)throw error;
+
+    if(allowBtn)allowBtn.hidden=allowed;
+    if(blockBtn)blockBtn.hidden=!allowed;
+
+    liveStatus(
+      allowed
+        ? '🎤 Les spectateurs sont autorisés à parler.'
+        : '🔇 Les microphones des spectateurs sont bloqués.'
+    );
+
+  }catch(error){
+    console.error('Erreur autorisation microphones :',error);
+    alert('Impossible de modifier les autorisations : '+error.message);
+
+  }finally{
+    if(allowBtn)allowBtn.disabled=false;
+    if(blockBtn)blockBtn.disabled=false;
+  }
 }
 
 // COUPER OU RÉACTIVER LE MICRO
@@ -321,6 +359,55 @@ async function getLiveToken(liveId,role){
 }
 
 
+
+
+let livePermissionChannel=null;
+
+function listenLivePermission(liveId){
+  if(livePermissionChannel){
+    supabaseClient.removeChannel(livePermissionChannel);
+    livePermissionChannel=null;
+  }
+
+  livePermissionChannel=supabaseClient
+    .channel('live-permission-'+liveId)
+    .on(
+      'postgres_changes',
+      {
+        event:'UPDATE',
+        schema:'public',
+        table:'live_sessions',
+        filter:'id=eq.'+liveId
+      },
+      async(payload)=>{
+        const allowed=payload.new.speakers_allowed===true;
+
+        const btn=document.getElementById('participantMicBtn');
+
+        if(btn){
+          btn.disabled=!allowed;
+
+          btn.textContent=allowed
+            ? '🎤 ACTIVER MON MICRO'
+            : '🔒 MICRO BLOQUÉ PAR LE DIFFUSEUR';
+        }
+
+        if(!allowed && participantMicEnabled){
+          await toggleParticipantMicrophone();
+        }
+
+        liveStatus(
+          allowed
+            ? '🎤 Le diffuseur autorise maintenant les microphones.'
+            : '🔇 Le diffuseur a bloqué les microphones.'
+        );
+      }
+    )
+    .subscribe((status)=>{
+      console.log('État synchronisation LIVE :',status);
+    });
+}
+
 async function joinLive(liveId){
   if(liveBusy)return;
 
@@ -331,7 +418,7 @@ async function joinLive(liveId){
 
     const {data:live,error}=await supabaseClient
       .from('live_sessions')
-      .select('id,channel,title,status,mode')
+      .select('id,channel,title,status,mode,speakers_allowed')
       .eq('id',liveId)
       .single();
 
@@ -341,13 +428,7 @@ async function joinLive(liveId){
       throw new Error('Ce direct est déjà terminé.');
     }
 
-    const participatory=live.mode==='participatory';
-    const canSpeak=participatory && !!currentUser;
-
-    const tokenData=await getLiveToken(
-      live.id,
-      canSpeak?'publisher':'subscriber'
-    );
+    const tokenData=await getLiveToken(live.id,'subscriber');
 
     const videoBox=document.getElementById('liveLocalVideo');
 
@@ -382,9 +463,9 @@ async function joinLive(liveId){
         if(mediaType==='audio' && user.audioTrack){
           user.audioTrack.play();
         }
+
       }catch(error){
         console.error('Erreur réception du direct :',error);
-        liveStatus('Erreur de réception : '+error.message);
       }
     });
 
@@ -396,9 +477,7 @@ async function joinLive(liveId){
       liveStatus('Un participant a quitté le direct.');
     });
 
-    await agoraClient.setClientRole(
-      canSpeak?'host':'audience'
-    );
+    await agoraClient.setClientRole('audience');
 
     await agoraClient.join(
       tokenData.appId,
@@ -410,26 +489,39 @@ async function joinLive(liveId){
     selectedLiveId=live.id;
     currentLiveId=live.id;
     currentLiveChannel=live.channel;
-    isLiveHost=false;
+    isLiveHost=false;listenLivePermission(live.id);
+
+    participantMicEnabled=false;
 
     const participantMicBtn=
       document.getElementById('participantMicBtn');
 
     if(participantMicBtn){
-      participantMicBtn.hidden=!canSpeak;
-      participantMicBtn.textContent='🎤 ACTIVER MON MICRO';
+      participantMicBtn.hidden=
+        !(live.mode==='participatory' && !!currentUser);
+
+      participantMicBtn.disabled=
+        live.speakers_allowed!==true;
+
+      participantMicBtn.textContent=
+        live.speakers_allowed===true
+          ? '🎤 ACTIVER MON MICRO'
+          : '🔒 MICRO EN ATTENTE DU DIFFUSEUR';
     }
 
-    if(canSpeak){
-      liveStatus('Connexion réussie. Tu peux activer ton microphone.');
-    }else if(participatory){
-      liveStatus('Tu regardes le direct. Connecte-toi pour pouvoir parler.');
+    if(live.mode==='participatory'){
+      liveStatus(
+        live.speakers_allowed===true
+          ? 'Direct rejoint. Tu peux demander la parole en activant ton micro.'
+          : 'Tu regardes le direct. Le diffuseur n’a pas encore autorisé les microphones.'
+      );
     }else{
       liveStatus('🔴 Tu regardes le direct EPHPHATHA.');
     }
 
   }catch(error){
     console.error('Erreur spectateur EPHPHATHA :',error);
+
     liveStatus('Impossible de regarder le direct : '+error.message);
 
     if(agoraClient){
@@ -445,6 +537,7 @@ async function joinLive(liveId){
   }
 }
 
+  
 /* ARRÊTER LE RAFRAÎCHISSEMENT DES DIRECTS */
 function stopLivePolling(){
   if(liveRefreshTimer){
