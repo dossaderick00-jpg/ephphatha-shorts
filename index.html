@@ -461,30 +461,55 @@ if(micBtn){
 
 /* CHARGEMENT DES VIDÉOS */
 async function loadVideos(){pauseAllVideos();const feed=document.getElementById('feed');const {data:videos,error}=await supabaseClient.from('videos').select('id,user_id,titre,description,video_url,created_at,vues').order('created_at',{ascending:false}).limit(30);if(error){feed.innerHTML='<div class="video-placeholder">Impossible de charger les vidéos : '+escapeHtml(error.message)+'</div>';return;}loadedVideos=videos||[];if(!loadedVideos.length){feed.innerHTML='<article class="video-card"><div class="video-placeholder"><strong>EPHPHATHA SHORTS</strong><p>Aucune vidéo publiée pour le moment.<br>Sois le premier à partager une vidéo !</p><button class="primary" onclick="showPage(\'upload\')">＋ Publier une vidéo</button></div></article>';return;}const userIds=[...new Set(loadedVideos.map(v=>v.user_id).filter(Boolean))];let profiles={};if(userIds.length){const {data:rows}=await supabaseClient.from('profiles').select('id,username').in('id',userIds);(rows||[]).forEach(p=>profiles[p.id]=p.username);}feed.innerHTML='';for(const v of loadedVideos)feed.appendChild(makeVideoCard(v,profiles[v.user_id]||'membre'));setupVideoAutoplay();}
-let videoObserver=null,activeVideo=null,videoVisibility=new Map();function pauseAllVideos(){document.querySelectorAll('#feed video').forEach(video=>video.pause());activeVideo=null;}function toggleVideoSound(video){
+
+let videoObserver=null;
+let activeVideo=null;
+let videoVisibility=new Map();
+
+function pauseAllVideos(){
+  document.querySelectorAll('#feed video').forEach(video=>video.pause());
+  activeVideo=null;
+}
+
+function toggleVideoSound(video){
   if(!video)return;
 
-  const newMutedState=!video.muted;
+  const enableSound=video.muted;
 
   document.querySelectorAll('#feed video').forEach(v=>{
-    v.muted=newMutedState;
+    v.muted=true;
   });
 
-  video.muted=newMutedState;
+  document.querySelectorAll('#feed .sound-button').forEach(btn=>{
+    btn.textContent='🔊 ACTIVER LE SON';
+  });
+
+  video.muted=!enableSound;
   video.volume=1;
+
+  const btn=video.parentElement.querySelector('.sound-button');
+  if(btn){
+    btn.textContent=video.muted
+      ? '🔊 ACTIVER LE SON'
+      : '🔇 COUPER LE SON';
+  }
+}
 
 function activateVideo(video){
   const home=document.getElementById('home');
 
-  if(document.hidden||home.style.display==='none'||!video||!video.isConnected){
+  if(document.hidden || !home || home.style.display==='none' || !video || !video.isConnected){
     pauseAllVideos();
     return;
   }
 
-  if(activeVideo===video&&!video.paused)return;
+  if(activeVideo===video && !video.paused)return;
 
   document.querySelectorAll('#feed video').forEach(other=>{
-    if(other!==video&&!other.paused)other.pause();
+    if(other!==video){
+      other.pause();
+      other.muted=true;
+    }
   });
 
   activeVideo=video;
@@ -493,14 +518,92 @@ function activateVideo(video){
 
   const playPromise=video.play();
 
-  if(playPromise&&typeof playPromise.catch==='function'){
+  if(playPromise && typeof playPromise.catch==='function'){
     playPromise.catch(()=>{});
   }
 }
 
+function setupVideoAutoplay(){
+  if(videoObserver)videoObserver.disconnect();
+
+  videoVisibility.clear();
+  activeVideo=null;
+
+  const feed=document.getElementById('feed');
+  if(!feed)return;
+
+  const videos=feed.querySelectorAll('video');
+
+  if(!('IntersectionObserver' in window))return;
+
+  videos.forEach(video=>{
+    videoVisibility.set(video,0);
+
+    video.addEventListener('play',()=>{
+      if(document.hidden){
+        video.pause();
+        return;
+      }
+
+      document.querySelectorAll('#feed video').forEach(other=>{
+        if(other!==video)other.pause();
+      });
+
+      activeVideo=video;
+    });
+  });
+
+  videoObserver=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      videoVisibility.set(
+        entry.target,
+        entry.isIntersecting ? entry.intersectionRatio : 0
+      );
+    });
+
+    const home=document.getElementById('home');
+
+    if(document.hidden || !home || home.style.display==='none'){
+      pauseAllVideos();
+      return;
+    }
+
+    let bestVideo=null;
+    let bestRatio=0;
+
+    videoVisibility.forEach((ratio,video)=>{
+      if(video.isConnected && ratio>bestRatio){
+        bestRatio=ratio;
+        bestVideo=video;
+      }
+    });
+
+    if(bestVideo && bestRatio>=0.55){
+      activateVideo(bestVideo);
+    }else{
+      pauseAllVideos();
+    }
+
+  },{
+    root:feed,
+    threshold:[0,0.25,0.4,0.55,0.7,0.85,1]
+  });
+
+  videos.forEach(video=>videoObserver.observe(video));
+}
+
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){
+    pauseAllVideos();
+  }else{
+    const home=document.getElementById('home');
+    if(home && home.style.display!=='none'){
+      setupVideoAutoplay();
+    }
+  }
+});
 
 /* CARTE VIDÉO */
-function 
 function makeVideoCard(v,username){
   const card=document.createElement('article');
   card.className='video-card';
@@ -517,23 +620,18 @@ function makeVideoCard(v,username){
   video.addEventListener('pause',()=>stopViewTimer(video));
   video.addEventListener('ended',()=>stopViewTimer(video));
 
-  const soundBtn=document.createElement('button');
-  soundBtn.className='action';
-  soundBtn.textContent='🔇 SON';
-  soundBtn.style.cssText='position:absolute;right:12px;top:12px;z-index:5;background:#222;color:white;border-radius:20px;padding:10px 15px;';
-
-  soundBtn.onclick=()=>{
-    const enableSound=video.muted;
-    document.querySelectorAll('#feed video').forEach(v=>{
-      v.muted=true;
-    });
-    video.muted=!enableSound;
-    video.volume=1;
-    soundBtn.textContent=video.muted?'🔇 SON':'🔊 MUET';
-  };
-
   const videoBox=document.createElement('div');
   videoBox.style.position='relative';
+  videoBox.style.width='100%';
+  videoBox.style.height='100%';
+
+  const soundBtn=document.createElement('button');
+  soundBtn.className='sound-button';
+  soundBtn.textContent='🔊 ACTIVER LE SON';
+  soundBtn.style.cssText='position:absolute;right:12px;top:12px;z-index:6;background:#222;color:white;border:0;border-radius:20px;padding:10px 12px;cursor:pointer;';
+
+  soundBtn.onclick=()=>toggleVideoSound(video);
+
   videoBox.append(video,soundBtn);
 
   const info=document.createElement('div');
@@ -578,7 +676,7 @@ function makeVideoCard(v,username){
 
   return card;
 }
-{const card=document.createElement('article');card.className='video-card';const video=document.createElement('video');video.src=v.video_url;video.controls=true;video.loop=true;video.playsInline=true;video.preload='metadata';video.muted=true;video.addEventListener('play',()=>startViewTimer(video,v.id));video.addEventListener('pause',()=>stopViewTimer(video));video.addEventListener('ended',()=>stopViewTimer(video));const info=document.createElement('div');info.className='video-info';const h=document.createElement('h3');h.textContent='@'+username;const p=document.createElement('p');p.textContent=v.description||v.titre||'';const views=document.createElement('p');views.className='view-count';views.id='views-'+v.id;views.textContent='👁 Chargement des vues...';info.append(h,p,views);const actions=document.createElement('div');actions.className='actions';const likeBtn=document.createElement('button');likeBtn.className='action';likeBtn.innerHTML='♡<small>J’aime (0)</small>';likeBtn.onclick=()=>toggleLike(v.id,likeBtn);const commentBtn=document.createElement('button');commentBtn.className='action';commentBtn.innerHTML='💬<small>Commenter</small>';commentBtn.onclick=()=>openComments(v.id);const shareBtn=document.createElement('button');shareBtn.className='action';shareBtn.innerHTML='↗<small>Partager</small>';shareBtn.onclick=()=>shareVideo(v.id);actions.append(likeBtn,commentBtn,shareBtn);card.append(video,info,actions);loadLikeState(v.id,likeBtn);refreshVideoViewCount(v.id);return card;}
+
 async function loadLikeState(videoId,button){const requests=[supabaseClient.from('likes').select('id',{count:'exact',head:true}).eq('video_id',videoId)];if(currentUser)requests.push(supabaseClient.from('likes').select('id').eq('video_id',videoId).eq('user_id',currentUser.id).maybeSingle());const results=await Promise.all(requests);if(!button.isConnected)return;const {count,error}=results[0];if(error){console.warn('Chargement des J’aime impossible :',error.message);return;}const liked=!!(currentUser&&results[1]?.data);button.classList.toggle('liked',liked);button.innerHTML=(liked?'♥':'♡')+'<small>J’aime ('+(count||0)+')</small>';}
 async function toggleLike(videoId,button){if(!currentUser)return showAuth('signup');if(button.disabled)return;button.disabled=true;try{const {data:existing,error:findError}=await supabaseClient.from('likes').select('id').eq('video_id',videoId).eq('user_id',currentUser.id).maybeSingle();if(findError)throw findError;if(existing){const {error}=await supabaseClient.from('likes').delete().eq('id',existing.id);if(error)throw error;}else{const {error}=await supabaseClient.from('likes').insert({video_id:videoId,user_id:currentUser.id});if(error)throw error;}await loadLikeState(videoId,button);}catch(error){alert('Erreur J’aime : '+error.message);}finally{button.disabled=false;}}
 
