@@ -131,38 +131,25 @@ async function toggleLiveMicrophone(){
   }
 }
 
+
 async function toggleParticipantMicrophone(){
   if(!agoraClient || !selectedLiveId){
     alert('Tu dois d’abord rejoindre un direct.');
     return;
   }
 
+  if(!currentUser){
+    alert('Connecte-toi pour prendre la parole.');
+    return;
+  }
+
   const btn=document.getElementById('participantMicBtn');
 
-  try{
-    if(!participantMicEnabled){
-
-      if(!participantAudioTrack){
-        liveStatus('Demande d’accès au microphone...');
-
-        participantAudioTrack=
-          await AgoraRTC.createMicrophoneAudioTrack({
-            encoderConfig:'music_standard'
-          });
-      }
-
-      await agoraClient.publish([participantAudioTrack]);
-
-      participantMicEnabled=true;
-
-      if(btn)btn.textContent='🔇 COUPER MON MICRO';
-
-      liveStatus('🎤 Ton microphone est activé !');
-
-    }else{
-
+  if(participantMicEnabled){
+    try{
       if(participantAudioTrack){
         await agoraClient.unpublish([participantAudioTrack]);
+        participantAudioTrack.stop();
         participantAudioTrack.close();
         participantAudioTrack=null;
       }
@@ -172,14 +159,71 @@ async function toggleParticipantMicrophone(){
       if(btn)btn.textContent='🎤 ACTIVER MON MICRO';
 
       liveStatus('🔇 Ton microphone est coupé.');
-
+    }catch(error){
+      console.error('Erreur fermeture micro :',error);
+      alert('Impossible de couper le microphone : '+error.message);
     }
+
+    return;
+  }
+
+  try{
+    if(btn)btn.disabled=true;
+
+    liveStatus('Vérification de l’autorisation du diffuseur...');
+
+    const {data:live,error}=await supabaseClient
+      .from('live_sessions')
+      .select('id,status,mode,speakers_allowed')
+      .eq('id',selectedLiveId)
+      .single();
+
+    if(error)throw error;
+
+    if(live.status!=='live'){
+      throw new Error('Ce direct est terminé.');
+    }
+
+    if(live.mode!=='participatory' || live.speakers_allowed!==true){
+      throw new Error('Le diffuseur ne t’autorise pas encore à parler.');
+    }
+
+    liveStatus('Récupération du droit de parole...');
+
+    const tokenData=await getLiveToken(selectedLiveId,'publisher');
+
+    await agoraClient.leave();
+
+    await agoraClient.setClientRole('host');
+
+    await agoraClient.join(
+      tokenData.appId,
+      tokenData.channel,
+      tokenData.token,
+      tokenData.uid
+    );
+
+    participantAudioTrack=
+      await AgoraRTC.createMicrophoneAudioTrack({
+        encoderConfig:'music_standard'
+      });
+
+    await agoraClient.publish([participantAudioTrack]);
+
+    participantMicEnabled=true;
+
+    if(btn)btn.textContent='🔇 COUPER MON MICRO';
+
+    liveStatus('🎤 Ton microphone est activé !');
 
   }catch(error){
     console.error('Erreur microphone participant :',error);
 
     if(participantAudioTrack){
-      participantAudioTrack.close();
+      try{
+        participantAudioTrack.stop();
+        participantAudioTrack.close();
+      }catch(e){}
       participantAudioTrack=null;
     }
 
@@ -188,6 +232,11 @@ async function toggleParticipantMicrophone(){
     if(btn)btn.textContent='🎤 ACTIVER MON MICRO';
 
     alert('Impossible d’activer ton microphone : '+error.message);
+
+  }finally{
+    if(btn){
+      btn.disabled=false;
+    }
   }
 }
 
@@ -778,7 +827,18 @@ console.log('Caméra activée :',videoTrack.getMediaStreamTrack().enabled);
     currentLiveId=live.id;
     currentLiveChannel=live.channel;
     isLiveHost=true;
-    selectedLiveId=live.id;
+    selectedLiveId=live.id;const allowSpeakersBtn=document.getElementById('allowSpeakersBtn');
+const blockSpeakersBtn=document.getElementById('blockSpeakersBtn');
+
+if(allowSpeakersBtn){
+  allowSpeakersBtn.hidden=false;
+  allowSpeakersBtn.disabled=false;
+}
+
+if(blockSpeakersBtn){
+  blockSpeakersBtn.hidden=true;
+  blockSpeakersBtn.disabled=false;
+}
 
     if(startBtn)startBtn.hidden=true;
     const cameraBtn=document.getElementById('liveCameraBtn');
