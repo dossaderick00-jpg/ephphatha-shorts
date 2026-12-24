@@ -43,41 +43,21 @@ function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':
 let liveCameraEnabled=true;
 let liveMicEnabled=true;
 let agoraClient=null,localTracks=[],currentLiveId=null,currentLiveChannel=null,isLiveHost=false,selectedLiveId=null,liveRefreshTimer=null,liveChatTimer=null,liveBusy=false,liveChatBusy=false;
-function liveStatus(message){const el=document.getElementById('liveStatus');if(el)el.textContent=message;}
-  async function toggleLiveMicrophone(){async function toggleLiveCamera(){
-  if(!liveVideoTrack || !isLiveHost)return;
 
-  try{
-    liveCameraEnabled=!liveCameraEnabled;
-
-    await liveVideoTrack.setEnabled(liveCameraEnabled);
-
-    const btn=document.getElementById('liveCameraBtn');
-
-    if(btn){
-      btn.textContent=liveCameraEnabled
-        ? '📷 COUPER LA CAMÉRA'
-        : '📹 RÉACTIVER LA CAMÉRA';
-    }
-
-    liveStatus(liveCameraEnabled
-      ? '🔴 LIVE ACTIF : caméra activée.'
-      : '🔴 LIVE ACTIF : caméra coupée.');
-
-  }catch(error){
-    console.error('Erreur caméra :',error);
-    alert('Impossible de modifier la caméra.');
-  }
+function liveStatus(message){
+  const el=document.getElementById('liveStatus');
+  if(el)el.textContent=message;
 }
+
+// COUPER OU RÉACTIVER LE MICRO
+async function toggleLiveMicrophone(){
   if(!liveAudioTrack || !isLiveHost)return;
 
   try{
     liveMicEnabled=!liveMicEnabled;
-
     await liveAudioTrack.setEnabled(liveMicEnabled);
 
     const btn=document.getElementById('liveMicBtn');
-
     if(btn){
       btn.textContent=liveMicEnabled
         ? '🎤 COUPER LE MICRO'
@@ -93,7 +73,132 @@ function liveStatus(message){const el=document.getElementById('liveStatus');if(e
     alert('Impossible de modifier le microphone.');
   }
 }
-async function getLiveToken(liveId,role){
+
+// COUPER OU RÉACTIVER LA CAMÉRA
+async function toggleLiveCamera(){
+  if(!liveVideoTrack || !isLiveHost)return;
+
+  try{
+    liveCameraEnabled=!liveCameraEnabled;
+    await liveVideoTrack.setEnabled(liveCameraEnabled);
+
+    const btn=document.getElementById('liveCameraBtn');
+    if(btn){
+      btn.textContent=liveCameraEnabled
+        ? '📷 COUPER LA CAMÉRA'
+        : '📹 RÉACTIVER LA CAMÉRA';
+    }
+
+    liveStatus(liveCameraEnabled
+      ? '🔴 LIVE ACTIF : caméra activée.'
+      : '🔴 LIVE ACTIF : caméra coupée.');
+
+  }catch(error){
+    console.error('Erreur caméra :',error);
+    alert('Impossible de modifier la caméra.');
+  }
+}
+
+// NETTOYER LA CONNEXION AGORA
+async function cleanupAgora(){
+  try{
+    if(agoraClient){
+      try{
+        await agoraClient.unpublish();
+      }catch(error){
+        console.warn('Unpublish Agora :',error);
+      }
+
+      try{
+        await agoraClient.leave();
+      }catch(error){
+        console.warn('Leave Agora :',error);
+      }
+    }
+
+    localTracks.forEach(track=>{
+      try{
+        track.stop();
+        track.close();
+      }catch(error){
+        console.warn('Fermeture piste :',error);
+      }
+    });
+
+  }finally{
+    localTracks=[];
+    liveAudioTrack=null;
+    liveVideoTrack=null;
+    liveMicEnabled=true;
+    liveCameraEnabled=true;
+    agoraClient=null;
+  }
+}
+
+// ARRÊTER LE DIRECT EPHPHATHA
+async function stopEphphathaLive(){
+  if(!isLiveHost || !currentLiveId){
+    liveStatus('Aucun direct actif à arrêter.');
+    return;
+  }
+
+  const stopBtn=document.getElementById('stopLiveBtn');
+  if(stopBtn)stopBtn.disabled=true;
+
+  const liveId=currentLiveId;
+
+  try{
+    liveStatus('Arrêt du direct en cours...');
+
+    await cleanupAgora();
+
+    const {error}=await supabaseClient
+      .from('live_sessions')
+      .update({
+        status:'ended',
+        ended_at:new Date().toISOString()
+      })
+      .eq('id',liveId)
+      .eq('host_id',currentUser.id);
+
+    if(error)throw error;
+
+    currentLiveId=null;
+    currentLiveChannel=null;
+    selectedLiveId=null;
+    isLiveHost=false;
+
+    const startBtn=document.getElementById('startLiveBtn');
+    const micBtn=document.getElementById('liveMicBtn');
+    const cameraBtn=document.getElementById('liveCameraBtn');
+
+    if(startBtn){
+      startBtn.hidden=false;
+      startBtn.disabled=false;
+    }
+
+    if(micBtn)micBtn.hidden=true;
+    if(cameraBtn)cameraBtn.hidden=true;
+
+    if(stopBtn){
+      stopBtn.hidden=true;
+      stopBtn.disabled=false;
+    }
+
+    const videoBox=document.getElementById('liveLocalVideo');
+    if(videoBox)videoBox.innerHTML='';
+
+    liveStatus('✅ Ton direct est terminé.');
+
+    await loadLiveSessions();
+
+  }catch(error){
+    console.error('Erreur arrêt LIVE :',error);
+    alert('Impossible d’arrêter correctement le direct : '+error.message);
+    if(stopBtn)stopBtn.disabled=false;
+  }
+}
+
   console.log('EPHPHATHA : demande du jeton Agora');
 
   const {data,error}=await supabaseClient.functions.invoke(
