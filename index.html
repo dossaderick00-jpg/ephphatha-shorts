@@ -55,6 +55,8 @@ function setStatus(id,message){const el=document.getElementById(id);if(el)el.tex
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 /* ÉTAT LIVE */
+  let participantAudioTrack=null;
+let participantMicEnabled=false;
   let liveAudioTrack=null;
   let liveVideoTrack=null;
 let liveCameraEnabled=true;
