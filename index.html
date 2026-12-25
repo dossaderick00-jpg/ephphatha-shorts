@@ -774,32 +774,109 @@ function liveDisplayName(){
     currentUser?.user_metadata?.name||currentUser?.email?.split('@')[0]||'Spectateur';
 }
 
+
 async function joinLivePresence(liveId,role='viewer'){
-  if(livePresenceChannel){await supabaseClient.removeChannel(livePresenceChannel);livePresenceChannel=null;}
+  if(livePresenceChannel){
+    await supabaseClient.removeChannel(livePresenceChannel);
+    livePresenceChannel=null;
+  }
+
   const identity=currentUser?.id||getVisitorId();
-  livePresenceChannel=supabaseClient.channel('live-presence-'+liveId,{
-    config:{presence:{key:String(identity)+'-'+Math.random().toString(36).slice(2)}}
-  });
-  livePresenceChannel.subscribe(async status=>{
-    if(status==='SUBSCRIBED'){
-      try{await livePresenceChannel.track({user_id:currentUser?.id||null,username:liveDisplayName(),role,joined_at:new Date().toISOString()});}
-      catch(error){console.warn('Présence LIVE non enregistrée :',error);}
+
+  const channel=supabaseClient.channel('live-presence-'+liveId,{
+    config:{
+      presence:{
+        key:String(identity)+'-'+crypto.randomUUID()
+      }
     }
   });
+
+  livePresenceChannel=channel;
+
+  channel
+    .on('presence',{event:'sync'},()=>{
+      console.log(
+        'Présences synchronisées côté spectateur :',
+        channel.presenceState()
+      );
+    })
+    .subscribe(async status=>{
+      console.log('Connexion présence spectateur :',status);
+
+      if(status==='SUBSCRIBED'){
+        try{
+          const {error}=await channel.track({
+            user_id:currentUser?.id||null,
+            username:liveDisplayName(),
+            role,
+            joined_at:new Date().toISOString()
+          });
+
+          if(error)throw error;
+
+          console.log('Présence spectateur enregistrée.');
+        }catch(error){
+          console.error('Erreur présence spectateur :',error);
+        }
+      }
+
+      if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
+        console.error('Canal de présence spectateur indisponible :',status);
+      }
+    });
 }
 
 async function listenLiveParticipants(liveId){
-  if(livePresenceChannel){await supabaseClient.removeChannel(livePresenceChannel);livePresenceChannel=null;}
-  livePresenceChannel=supabaseClient.channel('live-presence-'+liveId,{
-    config:{presence:{key:String(currentUser.id)}}
+  if(livePresenceChannel){
+    await supabaseClient.removeChannel(livePresenceChannel);
+    livePresenceChannel=null;
+  }
+
+  const channel=supabaseClient.channel('live-presence-'+liveId,{
+    config:{
+      presence:{
+        key:String(currentUser.id)
+      }
+    }
   });
-  livePresenceChannel.on('presence',{event:'sync'},()=>renderLiveParticipants(liveId))
+
+  livePresenceChannel=channel;
+
+  channel
+    .on('presence',{event:'sync'},()=>{
+      console.log('Présences reçues par le diffuseur :',channel.presenceState());
+      renderLiveParticipants(liveId);
+    })
+    .on('presence',{event:'join'},({key,newPresences})=>{
+      console.log('Nouveau spectateur détecté :',key,newPresences);
+      renderLiveParticipants(liveId);
+    })
+    .on('presence',{event:'leave'},({key,leftPresences})=>{
+      console.log('Spectateur déconnecté :',key,leftPresences);
+      renderLiveParticipants(liveId);
+    })
     .subscribe(async status=>{
+      console.log('Connexion présence diffuseur :',status);
+
       if(status==='SUBSCRIBED'){
         try{
-          await livePresenceChannel.track({user_id:currentUser.id,username:liveDisplayName(),role:'host',joined_at:new Date().toISOString()});
+          const {error}=await channel.track({
+            user_id:currentUser.id,
+            username:liveDisplayName(),
+            role:'host',
+            joined_at:new Date().toISOString()
+          });
+
+          if(error)throw error;
+
           await renderLiveParticipants(liveId);
-        }catch(error){console.warn('Présence diffuseur :',error);}
+        }catch(error){
+          console.error('Erreur présence diffuseur :',error);
+        }
+      }
+
+      if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
+        console.error('Canal de présence diffuseur indisponible :',status);
       }
     });
 }
