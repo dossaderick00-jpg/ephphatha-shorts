@@ -695,34 +695,16 @@ function attachLiveViewerHandlers(client){
     }
   });
 
-  client.on('user-unpublished',(user,mediaType)=>{
+   client.on('user-unpublished',(user,mediaType)=>{
     console.log('Piste arrêtée :',mediaType,user.uid);
 
- if(mediaType==='video' && user.videoTrack){
-
-  const isHost=String(user.uid)===String(currentLiveHostAgoraUid);
-
-  const videoBox=createLiveVideoTile(
-    isHost?'remote-host':'remote-'+user.uid,
-    isHost?'DIFFUSEUR EPHPHATHA':'Participant '+user.uid
-  );
-
-  if(videoBox){
-    const tile=videoBox.parentElement;
-
-    if(tile){
-      tile.classList.toggle('live-main-video',isHost);
-      tile.classList.toggle('live-small-video',!isHost);
+    if(mediaType==='video'){
+      removeLiveVideoTile('remote-'+user.uid);
+      removeLiveVideoTile('remote-host');
     }
+  });
 
-    user.videoTrack.play(videoBox);
-
-    console.log(
-      isHost?'📺 Vidéo du diffuseur reçue':'📹 Vidéo participant reçue',
-      user.uid
-    );
-  }
-} 
+}
 
 // Reconnecter un participant en simple spectateur quand le diffuseur bloque les micros.
 async function reconnectParticipantAsAudience(){
