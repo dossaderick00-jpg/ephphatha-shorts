@@ -159,7 +159,8 @@ async function toggleParticipantMicrophone(){
   }
 
   if(!currentUser){
-    alert('Connecte-toi pour prendre la parole.');
+    showAuth('login');
+    setStatus('authStatus','Connecte-toi pour demander la parole dans le direct, puis rejoins de nouveau le LIVE.');
     return;
   }
 
@@ -519,11 +520,14 @@ async function reconnectParticipantAsAudience(){
     if(stateError)throw stateError;
 
     const btn=document.getElementById('participantMicBtn');
-    if(btn && currentUser){
-      await refreshParticipantMicPermission(selectedLiveId);
-    }else if(btn){
-      btn.hidden=true;
-      btn.disabled=true;
+    if(btn){
+      btn.hidden=false;
+      if(currentUser){
+        await refreshParticipantMicPermission(selectedLiveId);
+      }else{
+        btn.disabled=false;
+        btn.textContent='🔐 CONNECTE-TOI POUR PARLER';
+      }
     }
 
     liveStatus('🔇 Tu es revenu en mode spectateur.');
@@ -567,7 +571,13 @@ function listenLivePermission(liveId){
 
 async function refreshParticipantMicPermission(liveId){
   const btn=document.getElementById('participantMicBtn');
-  if(!btn || !currentUser)return;
+  if(!btn)return;
+  btn.hidden=false;
+  if(!currentUser){
+    btn.disabled=false;
+    btn.textContent='🔐 CONNECTE-TOI POUR PARLER';
+    return;
+  }
   try{
     const {data:live,error:liveError}=await supabaseClient.from('live_sessions')
       .select('status,speakers_allowed').eq('id',liveId).single();
@@ -578,8 +588,8 @@ async function refreshParticipantMicPermission(liveId){
     const canSpeak=live.status==='live' && live.speakers_allowed===true && permission?.allowed===true;
     btn.hidden=false;
     btn.disabled=!canSpeak && !participantMicEnabled;
-    btn.textContent=participantMicEnabled?'🔇 COUPER MON MICRO':
-      canSpeak?'🎤 ACTIVER MON MICRO':'🔒 EN ATTENTE DE L’AUTORISATION DU DIFFUSEUR';
+    btn.textContent=participantMicEnabled?'🔇 COUPER MON MICRO':'🎤 ACTIVER MON MICRO';
+    btn.title=canSpeak?'Le diffuseur t’a autorisé à parler.':'Le diffuseur doit ouvrir les micros et t’autoriser individuellement.';
   }catch(error){
     console.error('Vérification autorisation micro :',error);
     btn.disabled=true;
@@ -735,9 +745,11 @@ async function joinLive(liveId){
       document.getElementById('participantMicBtn');
 
     if(participantMicBtn){
-      participantMicBtn.hidden=!currentUser;
-      participantMicBtn.disabled=true;
-      participantMicBtn.textContent='🔒 VÉRIFICATION DE L’AUTORISATION...';
+      participantMicBtn.hidden=false;
+      participantMicBtn.disabled=false;
+      participantMicBtn.textContent=currentUser
+        ? '🎤 ACTIVER MON MICRO'
+        : '🔐 CONNECTE-TOI POUR PARLER';
       if(currentUser)await refreshParticipantMicPermission(live.id);
     }
 
@@ -851,7 +863,7 @@ async function renderOtherPage(page){const content=document.getElementById('page
 </button><button id="participantMicBtn" onclick="toggleParticipantMicrophone()" hidden>
   🎤 ACTIVER MON MICRO
 </button>
-<button id="stopLiveBtn" onclick="stopEphphathaLive()" hidden>⏹ ARRÊTER MON LIVE</button></div><section id="liveParticipantsPanel" class="panel" hidden><h3>👥 Participants connectés</h3><p class="muted">Autorise ou bloque le microphone de chaque spectateur individuellement.</p><div id="liveParticipantsList"><p class="muted">En attente des spectateurs...</p></div></section><p class="live-note">Pour diffuser, autorise l’accès à ta caméra et à ton microphone. Garde cette page ouverte pendant ton direct. Les visiteurs peuvent regarder sans compte ; la connexion est nécessaire pour commenter.</p><h3>Directs en cours</h3><div id="liveList">Chargement des directs...</div><div id="liveChat" class="live-chat" hidden><h3>💬 Discussion du direct</h3><div id="liveChatMessages" class="live-chat-messages"></div><div class="live-chat-form"><input id="liveChatInput" maxlength="500" placeholder="Écris un commentaire..."><button onclick="sendLiveComment()">Envoyer</button></div><p id="liveChatStatus" class="live-note"></p></div></div>`;startLivePolling();if(isLiveHost&&currentLiveId){
+<button id="stopLiveBtn" onclick="stopEphphathaLive()" hidden>⏹ ARRÊTER MON LIVE</button></div><section id="liveParticipantsPanel" class="panel" hidden><h3>👥 Participants connectés</h3><p class="muted">Autorise ou bloque le microphone de chaque spectateur individuellement.</p><div id="liveParticipantsList"><p class="muted">En attente des spectateurs...</p></div></section><p class="live-note">Pour diffuser, autorise l’accès à ta caméra et à ton microphone. Garde cette page ouverte pendant ton direct. Les visiteurs peuvent regarder sans compte. Pour parler, connecte-toi ; le diffuseur doit ensuite autoriser ton microphone.</p><h3>Directs en cours</h3><div id="liveList">Chargement des directs...</div><div id="liveChat" class="live-chat" hidden><h3>💬 Discussion du direct</h3><div id="liveChatMessages" class="live-chat-messages"></div><div class="live-chat-form"><input id="liveChatInput" maxlength="500" placeholder="Écris un commentaire..."><button onclick="sendLiveComment()">Envoyer</button></div><p id="liveChatStatus" class="live-note"></p></div></div>`;startLivePolling();if(isLiveHost&&currentLiveId){
   document.getElementById('startLiveBtn').hidden=true;
   document.getElementById('stopLiveBtn').hidden=false;
   document.getElementById('liveMicBtn').hidden=false;
