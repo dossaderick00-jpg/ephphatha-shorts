@@ -965,7 +965,10 @@ async function renderOtherPage(page){const content=document.getElementById('page
   🔇 BLOQUER LES MICROPHONES
 </button><button id="participantMicBtn" onclick="toggleParticipantMicrophone()" hidden>
   🎤 ACTIVER MON MICRO
-</button>
+</button><div id="liveParticipantsPanel" style="display:none;background:#151515;padding:15px;border-radius:12px;margin:15px 0;">
+  <h3>🎙️ Participants du direct</h3>
+  <div id="liveParticipantsList"></div>
+</div>
 <button id="stopLiveBtn" onclick="stopEphphathaLive()" hidden>⏹ ARRÊTER MON LIVE</button></div><p class="live-note">Pour diffuser, autorise l’accès à ta caméra et à ton microphone. Garde cette page ouverte pendant ton direct. Les visiteurs peuvent regarder sans compte ; la connexion est nécessaire pour commenter.</p><h3>Directs en cours</h3><div id="liveList">Chargement des directs...</div><div id="liveChat" class="live-chat" hidden><h3>💬 Discussion du direct</h3><div id="liveChatMessages" class="live-chat-messages"></div><div class="live-chat-form"><input id="liveChatInput" maxlength="500" placeholder="Écris un commentaire..."><button onclick="sendLiveComment()">Envoyer</button></div><p id="liveChatStatus" class="live-note"></p></div></div>`;startLivePolling();if(isLiveHost&&currentLiveId){
   document.getElementById('startLiveBtn').hidden=true;
   document.getElementById('stopLiveBtn').hidden=false;
