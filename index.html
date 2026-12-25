@@ -381,7 +381,9 @@ async function cleanupAgora(){
 }
 
 // ARRÊTER LE DIRECT EPHPHATHA
+
 async function stopEphphathaLive(){
+
   if(!isLiveHost || !currentLiveId){
     liveStatus('Aucun direct actif à arrêter.');
     return;
@@ -393,26 +395,46 @@ async function stopEphphathaLive(){
   const liveId=currentLiveId;
 
   try{
+
     liveStatus('Arrêt du direct en cours...');
 
     await cleanupAgora();
 
-   const {error}=await supabaseClient
-  .from('live_sessions')
-  .update({
-    status:'ended',
-    speakers_allowed:false,
-    ended_at:new Date().toISOString()
-  })
+    const {error}=await supabaseClient
+      .from('live_sessions')
+      .update({
+        status:'ended',
+        speakers_allowed:false,
+        ended_at:new Date().toISOString()
+      })
       .eq('id',liveId)
       .eq('host_id',currentUser.id);
 
     if(error)throw error;
 
+    // Fermer le canal de présence des participants.
+    if(livePresenceChannel){
+      await supabaseClient.removeChannel(livePresenceChannel);
+      livePresenceChannel=null;
+    }
+
+    // Fermer le canal de permissions.
+    if(livePermissionChannel){
+      await supabaseClient.removeChannel(livePermissionChannel);
+      livePermissionChannel=null;
+    }
+
     currentLiveId=null;
     currentLiveChannel=null;
     selectedLiveId=null;
     isLiveHost=false;
+
+    // Nettoyer la liste des participants.
+    const participantsList=document.getElementById('liveParticipantsList');
+    if(participantsList)participantsList.innerHTML='';
+
+    const participantsPanel=document.getElementById('liveParticipantsPanel');
+    if(participantsPanel)participantsPanel.style.display='none';
 
     const startBtn=document.getElementById('startLiveBtn');
     const micBtn=document.getElementById('liveMicBtn');
@@ -428,13 +450,9 @@ async function stopEphphathaLive(){
 
     const allowSpeakersBtn=document.getElementById('allowSpeakersBtn');
     const blockSpeakersBtn=document.getElementById('blockSpeakersBtn');
+
     if(allowSpeakersBtn)allowSpeakersBtn.hidden=true;
     if(blockSpeakersBtn)blockSpeakersBtn.hidden=true;
-
-    if(livePermissionChannel){
-      await supabaseClient.removeChannel(livePermissionChannel);
-      livePermissionChannel=null;
-    }
 
     if(stopBtn){
       stopBtn.hidden=true;
@@ -449,256 +467,13 @@ async function stopEphphathaLive(){
     await loadLiveSessions();
 
   }catch(error){
+
     console.error('Erreur arrêt LIVE :',error);
+
     alert('Impossible d’arrêter correctement le direct : '+error.message);
+
     if(stopBtn)stopBtn.disabled=false;
   }
-}
-async function getLiveToken(liveId,role){
-  const {data,error}=await supabaseClient.functions.invoke(
-    AGORA_TOKEN_FUNCTION,
-    {body:{live_id:liveId,role:role}}
-  );
-
-  if(error){
-    console.error('Erreur récupération jeton Agora :',error);
-    throw new Error('Erreur de récupération du jeton : '+error.message);
-  }
-
-  if(!data){
-    throw new Error('Agora ne retourne aucune donnée.');
-  }
-
-  if(!data.success || !data.appId || !data.token || !data.channel || data.uid===undefined){
-    throw new Error('Réponse du jeton incomplète. Vérifie la fonction Agora.');
-  }
-
-  return data;
-}
-
-
-
-
-let livePermissionChannel=null;
-let livePresenceChannel=null;
-
-
-async function setLiveParticipantPermission(
-  liveId,
-  userId,
-  allowed,
-  button,
-  status
-){
-
-  button.disabled=true;
-  button.textContent='Patiente...';
-
-  try{
-
-    const {error}=await supabaseClient
-      .from('live_speaker_permissions')
-      .upsert({
-        live_id:liveId,
-        user_id:userId,
-        allowed:allowed,
-        updated_at:new Date().toISOString()
-      },{
-        onConflict:'live_id,user_id'
-      });
-
-    if(error)throw error;
-
-    status.textContent=allowed
-      ? 'Micro autorisé'
-      : 'Micro coupé';
-
-    status.style.color=allowed
-      ? '#42df83'
-      : '#ffbd45';
-
-    button.textContent=allowed
-      ? '🔇 COUPER'
-      : '🎤 AUTORISER';
-
-    button.style.background=allowed
-      ? '#a83232'
-      : '#168b45';
-
-    button.disabled=false;
-
-    button.onclick=()=>setLiveParticipantPermission(
-      liveId,
-      userId,
-      !allowed,
-      button,
-      status
-    );
-
-  }catch(error){
-
-    console.error('Erreur permission participant:',error);
-
-    button.disabled=false;
-    button.textContent='Réessayer';
-
-    alert('Impossible de modifier cette autorisation : '+error.message);
-  }
-}
-
-
-async function renderLiveParticipants(participants,liveId){
-
-  const container=document.getElementById('liveParticipantsList');
-
-  if(!container)return;
-
-  if(!isLiveHost || currentLiveId!==liveId){
-    container.innerHTML='';
-    return;
-  }
-
-  if(!participants.length){
-    container.innerHTML=
-      '<p style="color:#aaa">Aucun participant connecté pour le moment.</p>';
-    return;
-  }
-
-  container.innerHTML='<p style="color:#aaa">Chargement des participants...</p>';
-
-  try{
-
-    const userIds=participants.map(p=>p.user_id);
-
-    const {data:permissions,error}=await supabaseClient
-      .from('live_speaker_permissions')
-      .select('user_id,allowed')
-      .eq('live_id',liveId)
-      .in('user_id',userIds);
-
-    if(error)throw error;
-
-    const permissionMap={};
-
-    (permissions || []).forEach(permission=>{
-      permissionMap[permission.user_id]=permission.allowed;
-    });
-
-    if(!isLiveHost || currentLiveId!==liveId)return;
-
-    container.innerHTML='';
-
-    participants.forEach(participant=>{
-
-      const allowed=permissionMap[participant.user_id]===true;
-
-      const card=document.createElement('div');
-
-      card.style.cssText=
-        'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;margin:8px 0;background:#222;border:1px solid #444;border-radius:10px;flex-wrap:wrap;';
-
-      const name=document.createElement('strong');
-      name.textContent=participant.username;
-
-      const status=document.createElement('span');
-      status.textContent=allowed
-        ? 'Micro autorisé'
-        : 'Micro non autorisé';
-
-      status.style.color=allowed
-        ? '#42df83'
-        : '#ffbd45';
-
-      const button=document.createElement('button');
-
-      button.textContent=allowed
-        ? '🔇 COUPER'
-        : '🎤 AUTORISER';
-
-      button.style.cssText=
-        'padding:9px 12px;border:0;border-radius:7px;background:'+
-        (allowed?'#a83232':'#168b45')+
-        ';color:white;cursor:pointer;';
-
-      button.onclick=()=>setLiveParticipantPermission(
-        liveId,
-        participant.user_id,
-        !allowed,
-        button,
-        status
-      );
-
-      card.appendChild(name);
-      card.appendChild(status);
-      card.appendChild(button);
-
-      container.appendChild(card);
-
-    });
-
-  }catch(error){
-
-    console.error('Erreur affichage participants:',error);
-
-    container.innerHTML=
-      '<p style="color:#ff7777">Impossible de charger les autorisations.</p>';
-  }
-}
-
-
-function listenLiveParticipants(liveId){
-
-  if(livePresenceChannel){
-    supabaseClient.removeChannel(livePresenceChannel);
-    livePresenceChannel=null;
-  }
-
-  livePresenceChannel=supabaseClient.channel(
-    'live-presence-'+liveId
-  );
-
-  livePresenceChannel
-    .on('presence',{
-      event:'sync'
-    },()=>{
-
-      const state=livePresenceChannel.presenceState();
-
-      const participants=[];
-      const seenUsers=new Set();
-
-      Object.entries(state).forEach(([key,entries])=>{
-
-        entries.forEach(entry=>{
-
-          if(
-            entry.user_id &&
-            entry.role==='viewer' &&
-            !seenUsers.has(entry.user_id)
-          ){
-
-            seenUsers.add(entry.user_id);
-
-            participants.push({
-              user_id:entry.user_id,
-              username:entry.username || 'Participant'
-            });
-          }
-
-        });
-
-      });
-
-      console.log(
-        'Participants connectés :',
-        participants
-      );
-
-      renderLiveParticipants(participants,liveId);
-
-    })
-    .subscribe();
-
 }
 
 
