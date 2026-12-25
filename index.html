@@ -90,9 +90,6 @@ async function setLiveSpeakersPermission(allowed){
 
     if(liveInfoError)throw liveInfoError;
     if(liveInfo.status!=='live')throw new Error('Ce direct est terminé.');
-    if(allowed && liveInfo.mode!=='participatory'){
-      throw new Error('Les microphones sont disponibles uniquement en mode participatif.');
-    }
 
     const {error}=await supabaseClient
       .from('live_sessions')
@@ -179,7 +176,7 @@ async function toggleParticipantMicrophone(){
 
     if(error)throw error;
     if(live.status!=='live')throw new Error('Ce direct est terminé.');
-    if(live.mode!=='participatory' || live.speakers_allowed!==true){
+    if(live.speakers_allowed!==true){
       throw new Error('Le diffuseur ne t’autorise pas encore à parler.');
     }
 
@@ -213,7 +210,7 @@ async function toggleParticipantMicrophone(){
       .single();
 
     if(latestError)throw latestError;
-    if(latestLive.status!=='live' || latestLive.mode!=='participatory' || latestLive.speakers_allowed!==true){
+    if(latestLive.status!=='live' || latestLive.speakers_allowed!==true){
       await reconnectParticipantAsAudience();
       throw new Error('Le diffuseur vient de bloquer les microphones.');
     }
@@ -495,7 +492,7 @@ async function reconnectParticipantAsAudience(){
     if(stateError)throw stateError;
 
     const canSpeak=!!currentUser && liveState.status==='live' &&
-      liveState.mode==='participatory' && liveState.speakers_allowed===true;
+      liveState.speakers_allowed===true;
 
     const btn=document.getElementById('participantMicBtn');
     if(btn){
@@ -646,8 +643,7 @@ async function joinLive(liveId){
       document.getElementById('participantMicBtn');
 
     if(participantMicBtn){
-      participantMicBtn.hidden=
-        !(live.mode==='participatory' && !!currentUser);
+      participantMicBtn.hidden=!currentUser;
 
       participantMicBtn.disabled=
         live.speakers_allowed!==true;
@@ -658,15 +654,11 @@ async function joinLive(liveId){
           : '🔒 MICRO EN ATTENTE DU DIFFUSEUR';
     }
 
-    if(live.mode==='participatory'){
-      liveStatus(
-        live.speakers_allowed===true
-          ? 'Direct rejoint. Tu peux demander la parole en activant ton micro.'
-          : 'Tu regardes le direct. Le diffuseur n’a pas encore autorisé les microphones.'
-      );
-    }else{
-      liveStatus('🔴 Tu regardes le direct EPHPHATHA.');
-    }
+    liveStatus(
+      live.speakers_allowed===true
+        ? 'Direct rejoint. Le diffuseur a autorisé les microphones : tu peux activer le tien.'
+        : 'Tu regardes le direct. Le diffuseur n’a pas encore autorisé les microphones.'
+    );
 
   }catch(error){
     console.error('Erreur spectateur EPHPHATHA :',error);
