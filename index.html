@@ -144,7 +144,9 @@ async function toggleLiveMicrophone(){
 }
 
 
+
 async function toggleParticipantMicrophone(){
+
   if(!agoraClient || !selectedLiveId){
     alert('Tu dois d’abord rejoindre un direct.');
     return;
@@ -159,6 +161,7 @@ async function toggleParticipantMicrophone(){
   if(btn)btn.disabled=true;
 
   try{
+
     // Couper le micro et revenir en simple spectateur.
     if(participantMicEnabled){
       await reconnectParticipantAsAudience();
@@ -166,8 +169,9 @@ async function toggleParticipantMicrophone(){
       return;
     }
 
-    liveStatus('Vérification de l’autorisation du diffuseur...');
+    liveStatus('Vérification des autorisations...');
 
+    // Vérifier que le direct est actif et que les micros sont ouverts.
     const {data:live,error}=await supabaseClient
       .from('live_sessions')
       .select('id,status,mode,speakers_allowed')
@@ -175,19 +179,45 @@ async function toggleParticipantMicrophone(){
       .single();
 
     if(error)throw error;
-    if(live.status!=='live')throw new Error('Ce direct est terminé.');
+
+    if(live.status!=='live'){
+      throw new Error('Ce direct est terminé.');
+    }
+
     if(live.speakers_allowed!==true){
-      throw new Error('Le diffuseur ne t’autorise pas encore à parler.');
+      throw new Error('Le diffuseur a bloqué les microphones.');
+    }
+
+    // Vérifier l'autorisation individuelle.
+    const {data:permission,error:permissionError}=await supabaseClient
+      .from('live_speaker_permissions')
+      .select('allowed')
+      .eq('live_id',selectedLiveId)
+      .eq('user_id',currentUser.id)
+      .maybeSingle();
+
+    if(permissionError)throw permissionError;
+
+    if(!permission || permission.allowed!==true){
+      throw new Error('Le diffuseur ne t’a pas encore autorisé individuellement à parler.');
     }
 
     liveStatus('Récupération du droit de parole...');
+
+    // Le serveur vérifie également les autorisations.
     const tokenData=await getLiveToken(selectedLiveId,'publisher');
 
-    // Le participant doit rejoindre avec un jeton éditeur.
-    try{await agoraClient.leave();}catch(e){console.warn('Ancienne connexion Agora :',e);}
+    try{
+      await agoraClient.leave();
+    }catch(e){
+      console.warn('Ancienne connexion Agora :',e);
+    }
 
     if(participantAudioTrack){
-      try{participantAudioTrack.stop();participantAudioTrack.close();}catch(e){}
+      try{
+        participantAudioTrack.stop();
+        participantAudioTrack.close();
+      }catch(e){}
       participantAudioTrack=null;
     }
 
@@ -195,6 +225,7 @@ async function toggleParticipantMicrophone(){
     attachLiveViewerHandlers(agoraClient);
 
     await agoraClient.setClientRole('host');
+
     await agoraClient.join(
       tokenData.appId,
       tokenData.channel,
@@ -202,17 +233,32 @@ async function toggleParticipantMicrophone(){
       tokenData.uid
     );
 
-    // Vérifier une dernière fois que l'autorisation n'a pas été retirée.
+    // Nouvelle vérification juste avant de publier le micro.
     const {data:latestLive,error:latestError}=await supabaseClient
       .from('live_sessions')
-      .select('status,mode,speakers_allowed')
+      .select('status,speakers_allowed')
       .eq('id',selectedLiveId)
       .single();
 
     if(latestError)throw latestError;
-    if(latestLive.status!=='live' || latestLive.speakers_allowed!==true){
+
+    const {data:latestPermission,error:latestPermissionError}=await supabaseClient
+      .from('live_speaker_permissions')
+      .select('allowed')
+      .eq('live_id',selectedLiveId)
+      .eq('user_id',currentUser.id)
+      .maybeSingle();
+
+    if(latestPermissionError)throw latestPermissionError;
+
+    if(
+      latestLive.status!=='live' ||
+      latestLive.speakers_allowed!==true ||
+      !latestPermission ||
+      latestPermission.allowed!==true
+    ){
       await reconnectParticipantAsAudience();
-      throw new Error('Le diffuseur vient de bloquer les microphones.');
+      throw new Error('Ton autorisation de parole a été retirée par le diffuseur.');
     }
 
     participantAudioTrack=await AgoraRTC.createMicrophoneAudioTrack({
@@ -220,33 +266,46 @@ async function toggleParticipantMicrophone(){
     });
 
     await agoraClient.publish([participantAudioTrack]);
+
     participantMicEnabled=true;
 
     if(btn)btn.textContent='🔇 COUPER MON MICRO';
+
     liveStatus('🎤 Ton microphone est activé ! Le diffuseur peut maintenant t’entendre.');
 
   }catch(error){
+
     console.error('Erreur microphone participant :',error);
 
     if(participantAudioTrack){
-      try{participantAudioTrack.stop();participantAudioTrack.close();}catch(e){}
+      try{
+        participantAudioTrack.stop();
+        participantAudioTrack.close();
+      }catch(e){}
       participantAudioTrack=null;
     }
 
     participantMicEnabled=false;
+
     if(btn)btn.textContent='🎤 ACTIVER MON MICRO';
 
-    // En cas d'échec, restaurer la connexion spectateur si possible.
     if(selectedLiveId){
-      try{await reconnectParticipantAsAudience();}catch(e){console.error('Retour spectateur impossible :',e);}
+      try{
+        await reconnectParticipantAsAudience();
+      }catch(e){
+        console.error('Retour spectateur impossible :',e);
+      }
     }
 
     alert('Impossible d’activer ton microphone : '+error.message);
 
   }finally{
+
     if(btn)btn.disabled=false;
+
   }
 }
+
 
 // COUPER OU RÉACTIVER LA CAMÉRA
 async function toggleLiveCamera(){
