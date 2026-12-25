@@ -451,21 +451,31 @@ async function getLiveToken(liveId,role){
 
 
 // Installer les événements de réception sur chaque nouvelle connexion spectateur.
+
 function attachLiveViewerHandlers(client){
+
   client.on('user-published',async(user,mediaType)=>{
     try{
-      await client.subscribe(user,mediaType);
+      console.log('Publication reçue :',mediaType,user.uid);
 
-      if(mediaType==='video' && user.videoTrack){
-        const remoteBox=document.getElementById('liveRemoteVideo');
-        if(remoteBox)user.videoTrack.play(remoteBox);
-      }
+      await client.subscribe(user,mediaType);
 
       if(mediaType==='audio' && user.audioTrack){
         user.audioTrack.play();
+
+        console.log('🔊 Audio reçu et lecture lancée :',user.uid);
       }
+
+      if(mediaType==='video' && user.videoTrack){
+        const remoteBox=document.getElementById('liveRemoteVideo');
+
+        if(remoteBox){
+          user.videoTrack.play(remoteBox);
+        }
+      }
+
     }catch(error){
-      console.error('Erreur réception du direct :',error);
+      console.error('Erreur réception média Agora :',error);
     }
   });
 
@@ -476,7 +486,12 @@ function attachLiveViewerHandlers(client){
   client.on('user-left',(user)=>{
     console.log('Utilisateur déconnecté :',user.uid);
   });
+
+  client.on('user-joined',(user)=>{
+    console.log('Utilisateur connecté :',user.uid);
+  });
 }
+
 
 // Reconnecter un participant en simple spectateur quand le diffuseur bloque les micros.
 async function reconnectParticipantAsAudience(){
