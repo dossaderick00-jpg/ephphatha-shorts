@@ -422,6 +422,53 @@ async function getLiveToken(liveId,role){
 
 let livePermissionChannel=null;
 let livePresenceChannel=null;
+function listenLiveParticipants(liveId){
+
+  if(livePresenceChannel){
+    supabaseClient.removeChannel(livePresenceChannel);
+    livePresenceChannel=null;
+  }
+
+  livePresenceChannel=supabaseClient.channel(
+    'live-presence-'+liveId
+  );
+
+  livePresenceChannel
+    .on('presence',{
+      event:'sync'
+    },()=>{
+
+      const state=livePresenceChannel.presenceState();
+
+      const participants=[];
+
+      Object.entries(state).forEach(([key,entries])=>{
+
+        entries.forEach(entry=>{
+
+          if(entry.user_id && entry.role==='viewer'){
+            participants.push({
+              user_id:entry.user_id,
+              username:entry.username || 'Participant'
+            });
+          }
+
+        });
+
+      });
+
+      console.log(
+        'Participants connectés :',
+        participants
+      );
+
+      renderLiveParticipants(participants,liveId);
+
+    })
+    .subscribe();
+
+}
+
 // Installer les événements de réception sur chaque nouvelle connexion spectateur.
 function attachLiveViewerHandlers(client){
   client.on('user-published',async(user,mediaType)=>{
