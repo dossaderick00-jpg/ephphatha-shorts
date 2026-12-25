@@ -990,6 +990,102 @@ function stopLivePolling(){
 }
 
 /* CHARGER LES DIRECTS EN COURS */
+async function joinLive(liveId){
+  if(!liveId){
+    alert('Identifiant du direct introuvable.');
+    return;
+  }
+
+  if(isLiveHost){
+    alert('Tu diffuses déjà un direct sur cet appareil.');
+    return;
+  }
+
+  if(!window.AgoraRTC){
+    alert('Agora ne se charge pas. Actualise la page et réessaie.');
+    return;
+  }
+
+  try{
+    liveStatus('Connexion au direct EPHPHATHA...');
+
+    // Nettoyer une ancienne connexion spectateur.
+    await cleanupAgora();
+
+    const {data:live,error}=await supabaseClient
+      .from('live_sessions')
+      .select('id,host_id,channel,title,status,mode,speakers_allowed')
+      .eq('id',liveId)
+      .single();
+
+    if(error)throw error;
+
+    if(!live || live.status!=='live'){
+      throw new Error('Ce direct est terminé ou indisponible.');
+    }
+
+    selectedLiveId=liveId;
+    isLiveHost=false;
+
+    // Récupérer le jeton Agora spectateur.
+    const tokenData=await getLiveToken(liveId,'subscriber');
+
+    if(tokenData.channel!==live.channel){
+      throw new Error('Le canal Agora ne correspond pas à ce direct.');
+    }
+
+    // Créer la connexion spectateur.
+    agoraClient=AgoraRTC.createClient({
+      mode:'live',
+      codec:'vp8'
+    });
+
+    attachLiveViewerHandlers(agoraClient);
+
+    await agoraClient.setClientRole('audience');
+
+    await agoraClient.join(
+      tokenData.appId,
+      tokenData.channel,
+      tokenData.token,
+      tokenData.uid
+    );
+
+    // Enregistrer la présence du spectateur.
+    await joinLivePresence(liveId,'viewer');
+
+    // Écouter les autorisations du diffuseur.
+    listenLivePermission(liveId);
+
+    // Actualiser les boutons du spectateur.
+    await refreshParticipantMicPermission(liveId);
+
+    const status=document.getElementById('liveStatus');
+    if(status){
+      status.textContent='🟢 Connecté au direct : '+(live.title||'EPHPHATHA LIVE');
+    }
+
+    const participantsPanel=document.getElementById('liveParticipantsPanel');
+    if(participantsPanel){
+      participantsPanel.hidden=true;
+    }
+
+    console.log('Spectateur connecté au direct Agora :',liveId);
+
+  }catch(error){
+    console.error('Erreur entrée dans le direct :',error);
+
+    try{
+      await cleanupAgora();
+    }catch(cleanupError){
+      console.error('Erreur nettoyage Agora :',cleanupError);
+    }
+
+    alert('Impossible de rejoindre le direct : '+(error.message||error));
+    liveStatus('🔴 Connexion au direct impossible.');
+  }
+}
+
 async function loadLiveSessions(){
   const liveList=document.getElementById('liveList');
   if(!liveList)return;
