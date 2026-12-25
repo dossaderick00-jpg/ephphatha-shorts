@@ -804,152 +804,98 @@ async function listenLiveParticipants(liveId){
     });
 }
 
+
 async function renderLiveParticipants(liveId){
   const list=document.getElementById('liveParticipantsList');
   if(!list||!livePresenceChannel)return;
+
   const state=livePresenceChannel.presenceState();
-  const unique=new Map();
-  Object.values(state).flat().forEach(item=>{if(item.role==='viewer'&&item.user_id)unique.set(item.user_id,item);});
-  const participants=[...unique.values()];
-  liveParticipants=participants;
-  if(!participants.length){list.innerHTML='<p class="muted">Aucun spectateur connecté pour le moment.</p>';return;}
-  const ids=participants.map(p=>p.user_id);
-  const {data:permissions,error}=await supabaseClient.from('live_speaker_permissions')
-    .select('user_id,allowed').eq('live_id',liveId).in('user_id',ids);
-  if(error)console.warn('Lecture des autorisations individuelles :',error);
-  liveParticipantPermissions={};
-  (permissions||[]).forEach(p=>liveParticipantPermissions[p.user_id]=p.allowed===true);
-  list.innerHTML=participants.map(p=>{
-    const allowed=liveParticipantPermissions[p.user_id]===true;
-    return `<div class="live-list-item"><div><strong>${escapeHtml(p.username||'Spectateur')}</strong><small>${allowed?'🎤 Micro autorisé':'🔇 Micro non autorisé'}</small></div><button class="secondary" onclick="setLiveParticipantPermission('${p.user_id}',${!allowed})">${allowed?'Bloquer':'Autoriser'}</button></div>`;
-  }).join('');
-}
+  const participants=[];
 
-async function setLiveParticipantPermission(userId,allowed){
-  if(!isLiveHost||!currentLiveId||!currentUser)return;
-  try{
-    const {data:live,error:liveError}=await supabaseClient.from('live_sessions')
-      .select('status,speakers_allowed').eq('id',currentLiveId).eq('host_id',currentUser.id).single();
-    if(liveError)throw liveError;
-    if(live.status!=='live')throw new Error('Le direct est terminé.');
-    if(allowed&&live.speakers_allowed!==true)throw new Error('Ouvre d’abord les microphones avec le bouton global.');
-    const {error}=await supabaseClient.from('live_speaker_permissions').upsert({
-      live_id:currentLiveId,user_id:userId,allowed,updated_at:new Date().toISOString()
-    },{onConflict:'live_id,user_id'});
-    if(error)throw error;
-    await renderLiveParticipants(currentLiveId);
-    liveStatus(allowed?'🎤 Participant autorisé à parler.':'🔇 Autorisation individuelle retirée.');
-  }catch(error){console.error('Autorisation individuelle :',error);alert('Impossible de modifier ce microphone : '+error.message);}
-}
+  // Récupérer chaque connexion spectateur séparément.
+  Object.entries(state).forEach(([presenceKey,metas])=>{
+    (metas||[]).forEach((item,index)=>{
+      if(item.role!=='viewer')return;
 
-function sendLiveComment(){
-  const status=document.getElementById('liveChatStatus');
-  if(status)status.textContent='La discussion LIVE sera activée après la configuration de sa table de commentaires.';
-}
-
-async function joinLive(liveId){
-  if(liveBusy)return;
-
-  liveBusy=true;
-
-  try{
-    liveStatus('Connexion au direct en cours...');
-    if(agoraClient)await cleanupAgora();
-    if(livePermissionChannel){await supabaseClient.removeChannel(livePermissionChannel);livePermissionChannel=null;}
-    if(livePresenceChannel){await supabaseClient.removeChannel(livePresenceChannel);livePresenceChannel=null;}
-
-    const {data:live,error}=await supabaseClient
-      .from('live_sessions')
-      .select('id,channel,title,status,mode,speakers_allowed')
-      .eq('id',liveId)
-      .single();
-
-    if(error)throw error;
-
-    if(live.status!=='live'){
-      throw new Error('Ce direct est déjà terminé.');
-    }
-
-    const tokenData=await getLiveToken(live.id,'subscriber');
-
-    const videoBox=document.getElementById('liveLocalVideo');
-
-    if(!videoBox)throw new Error('Fenêtre vidéo introuvable.');
-
-    videoBox.innerHTML='';
-    videoBox.style.display='block';
-    videoBox.style.width='100%';
-    videoBox.style.minHeight='280px';
-    videoBox.style.background='#000';
-
-    videoBox.classList.add('live-video-grid');
-
-    agoraClient=AgoraRTC.createClient({
-      mode:'live',
-      codec:'vp8'
+      participants.push({
+        ...item,
+        _presenceKey:String(item.presence_ref||presenceKey+'-'+index)
+      });
     });
+  });
 
-    attachLiveViewerHandlers(agoraClient);
+  liveParticipants=participants;
 
-    await agoraClient.setClientRole('audience');
-
-    await agoraClient.join(
-      tokenData.appId,
-      tokenData.channel,
-      tokenData.token,
-      tokenData.uid
-    );
-
-    selectedLiveId=live.id;
-    currentLiveId=null;
-    currentLiveChannel=live.channel;
-    isLiveHost=false;
-    listenLivePermission(live.id);
-    await joinLivePresence(live.id,'viewer');
-
-    participantMicEnabled=false;
-    participantAudioTrack=null;
-    participantVideoTrack=null;
-    participantCameraEnabled=false;
-    const participantCameraBtn=document.getElementById('participantCameraBtn');
-    if(participantCameraBtn)participantCameraBtn.hidden=true;
-
-    const participantMicBtn=
-      document.getElementById('participantMicBtn');
-
-    if(participantMicBtn){
-      participantMicBtn.hidden=false;
-      participantMicBtn.disabled=false;
-      participantMicBtn.textContent=currentUser
-        ? '🎤 ACTIVER MON MICRO'
-        : '🔐 CONNECTE-TOI POUR PARLER';
-      if(currentUser)await refreshParticipantMicPermission(live.id);
-    }
-
-    liveStatus(
-      live.speakers_allowed===true
-        ? 'Direct rejoint. Le diffuseur a autorisé les microphones : tu peux activer le tien.'
-        : 'Tu regardes le direct. Le diffuseur n’a pas encore autorisé les microphones.'
-    );
-
-  }catch(error){
-    console.error('Erreur spectateur EPHPHATHA :',error);
-
-    liveStatus('Impossible de regarder le direct : '+error.message);
-
-    if(agoraClient){
-      try{await agoraClient.leave();}catch(e){}
-      agoraClient=null;
-    }
-
-    selectedLiveId=null;
-    if(livePermissionChannel){await supabaseClient.removeChannel(livePermissionChannel);livePermissionChannel=null;}
-    if(livePresenceChannel){await supabaseClient.removeChannel(livePresenceChannel);livePresenceChannel=null;}
-    alert('Erreur pour regarder le direct : '+error.message);
-
-  }finally{
-    liveBusy=false;
+  const heading=document.querySelector('#liveParticipantsPanel h3');
+  if(heading){
+    heading.textContent='👥 Spectateurs connectés ('+participants.length+')';
   }
+
+  if(!participants.length){
+    list.innerHTML='<p class="muted">Aucun spectateur connecté pour le moment.</p>';
+    liveParticipantPermissions={};
+    return;
+  }
+
+  // Rechercher les autorisations des comptes connectés.
+  const ids=[...new Set(
+    participants.map(p=>p.user_id).filter(Boolean)
+  )];
+
+  liveParticipantPermissions={};
+
+  if(ids.length){
+    const {data:permissions,error}=await supabaseClient
+      .from('live_speaker_permissions')
+      .select('user_id,allowed')
+      .eq('live_id',liveId)
+      .in('user_id',ids);
+
+    if(error){
+      console.warn('Lecture des autorisations individuelles :',error);
+    }else{
+      (permissions||[]).forEach(p=>{
+        liveParticipantPermissions[p.user_id]=p.allowed===true;
+      });
+    }
+  }
+
+  // Afficher chaque spectateur dans sa propre ligne.
+  list.innerHTML=participants.map((p,index)=>{
+    const allowed=p.user_id
+      ?liveParticipantPermissions[p.user_id]===true
+      :false;
+
+    const name=escapeHtml(
+      p.username||'Spectateur '+(index+1)
+    );
+
+    const action=p.user_id
+      ?`<button class="secondary"
+          onclick="setLiveParticipantPermission('${p.user_id}',${!allowed})">
+          ${allowed?'Bloquer':'Autoriser'}
+        </button>`
+      :'<small>Visiteur sans compte</small>';
+
+    return `
+      <div class="live-list-item">
+        <div>
+          <strong>${name}</strong>
+          <small>
+            ${allowed?'🎤 Micro autorisé':'🔇 Micro non autorisé'}
+          </small>
+        </div>
+        ${action}
+      </div>
+    `;
+  }).join('');
+
+  console.log(
+    'EPHPHATHA LIVE :',
+    participants.length,
+    'spectateur(s) connecté(s).',
+    participants
+  );
 }
 
   
