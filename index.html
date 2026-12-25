@@ -1160,23 +1160,19 @@ agoraClient.on('user-left',(user)=>{
       tokenData.uid
     );liveStatus('Connexion Agora réussie. Publication de la vidéo et du son...');
 
-    // Afficher la caméra localement
-  const videoBox=document.getElementById('liveLocalVideo');
+  // Afficher la caméra du diffuseur dans sa propre case
+const videoBox=createLiveVideoTile(
+  'local-host',
+  'Diffuseur'
+);
 
 if(!videoBox){
-  throw new Error('Fenêtre vidéo introuvable.');
+  throw new Error('Fenêtre vidéo du diffuseur introuvable.');
 }
-
-videoBox.innerHTML='';
-videoBox.style.display='block';
-videoBox.style.width='100%';
-videoBox.style.height='400px';
-videoBox.style.minHeight='400px';
-videoBox.style.background='#000';
-videoBox.style.position='relative';
 
 videoTrack.play(videoBox);
 
+console.log('Caméra du diffuseur affichée.');
 console.log('Caméra Agora :',videoTrack.getMediaStreamTrack().readyState);
 console.log('Caméra activée :',videoTrack.getMediaStreamTrack().enabled);
 
