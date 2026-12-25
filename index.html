@@ -219,6 +219,62 @@ async function setLiveSpeakersPermission(allowed){
     if(blockBtn)blockBtn.disabled=false;
   }
 }
+async function setLiveParticipantPermission(userId,allowed){
+  if(!isLiveHost || !currentLiveId || !currentUser){
+    alert('Seul le diffuseur peut autoriser un participant.');
+    return;
+  }
+
+  if(!userId){
+    alert('Identifiant du spectateur introuvable.');
+    return;
+  }
+
+  try{
+    const {data:live,error:liveError}=await supabaseClient
+      .from('live_sessions')
+      .select('id,host_id,status,speakers_allowed')
+      .eq('id',currentLiveId)
+      .eq('host_id',currentUser.id)
+      .single();
+
+    if(liveError)throw liveError;
+    if(live.status!=='live'){
+      throw new Error('Ce direct est terminé.');
+    }
+
+    if(allowed && live.speakers_allowed!==true){
+      throw new Error('Ouvre d’abord les microphones globalement.');
+    }
+
+    const {error}=await supabaseClient
+      .from('live_speaker_permissions')
+      .upsert({
+        live_id:currentLiveId,
+        user_id:userId,
+        allowed:allowed
+      },{
+        onConflict:'live_id,user_id'
+      });
+
+    if(error)throw error;
+
+    liveParticipantPermissions[userId]=allowed;
+
+    await renderLiveParticipants(currentLiveId);
+
+    liveStatus(
+      allowed
+        ? '🎤 Participant autorisé à prendre la parole.'
+        : '🔇 Autorisation du participant retirée.'
+    );
+
+  }catch(error){
+    console.error('Erreur autorisation individuelle :',error);
+    alert('Impossible de modifier cette autorisation : '+error.message);
+  }
+}
+
 
 // COUPER OU RÉACTIVER LE MICRO
 async function toggleLiveMicrophone(){
