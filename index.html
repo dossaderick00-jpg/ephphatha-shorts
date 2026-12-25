@@ -421,7 +421,7 @@ async function getLiveToken(liveId,role){
 
 
 let livePermissionChannel=null;
-
+let livePresenceChannel=null;
 // Installer les événements de réception sur chaque nouvelle connexion spectateur.
 function attachLiveViewerHandlers(client){
   client.on('user-published',async(user,mediaType)=>{
@@ -577,6 +577,7 @@ function listenLivePermission(liveId){
     });
 }
 
+
 async function joinLive(liveId){
   if(liveBusy)return;
 
@@ -635,6 +636,7 @@ async function joinLive(liveId){
     currentLiveId=live.id;
     currentLiveChannel=live.channel;
     isLiveHost=false;
+
     listenLivePermission(live.id);
 
     participantMicEnabled=false;
@@ -654,9 +656,69 @@ async function joinLive(liveId){
           : '🔒 MICRO EN ATTENTE DU DIFFUSEUR';
     }
 
+    // Enregistrement de la présence du spectateur
+    if(livePresenceChannel){
+      try{
+        await supabaseClient.removeChannel(livePresenceChannel);
+      }catch(e){
+        console.warn('Ancienne présence :',e);
+      }
+
+      livePresenceChannel=null;
+    }
+
+    const presenceUserId=currentUser?.id || null;
+
+    const presenceKey=presenceUserId
+      ? presenceUserId+'-'+Date.now()
+      : 'spectateur-'+crypto.randomUUID();
+
+    const presenceName=
+      currentUser?.user_metadata?.full_name ||
+      currentUser?.user_metadata?.name ||
+      currentUser?.email?.split('@')[0] ||
+      'Spectateur';
+
+    livePresenceChannel=supabaseClient.channel(
+      'live-presence-'+live.id,
+      {
+        config:{
+          presence:{
+            key:presenceKey
+          }
+        }
+      }
+    );
+
+    livePresenceChannel.subscribe(async status=>{
+
+      if(status==='SUBSCRIBED'){
+
+        const {error:presenceError}=
+          await livePresenceChannel.track({
+            user_id:presenceUserId,
+            username:presenceName,
+            role:'viewer',
+            joined_at:new Date().toISOString()
+          });
+
+        if(presenceError){
+          console.error(
+            'Erreur présence spectateur :',
+            presenceError
+          );
+        }else{
+          console.log(
+            'Présence LIVE enregistrée :',
+            presenceName
+          );
+        }
+      }
+    });
+
     liveStatus(
       live.speakers_allowed===true
-        ? 'Direct rejoint. Le diffuseur a autorisé les microphones : tu peux activer le tien.'
+        ? 'Direct rejoint. Le diffuseur a autorisé les microphones : tu peux demander à parler.'
         : 'Tu regardes le direct. Le diffuseur n’a pas encore autorisé les microphones.'
     );
 
