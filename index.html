@@ -1037,10 +1037,17 @@ console.log('Caméra activée :',videoTrack.getMediaStreamTrack().enabled);
 currentLiveChannel=live.channel;
 isLiveHost=true;
 selectedLiveId=live.id;
-
 // Écouter les participants connectés
 listenLiveParticipants(live.id);
+
+const allowSpeakersBtn =
+  document.getElementById('allowSpeakersBtn');
+
+const blockSpeakersBtn =
+  document.getElementById('blockSpeakersBtn');
+
 if(allowSpeakersBtn){
+
   allowSpeakersBtn.hidden=false;
   allowSpeakersBtn.disabled=false;
 }
