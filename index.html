@@ -422,6 +422,101 @@ async function getLiveToken(liveId,role){
 
 let livePermissionChannel=null;
 let livePresenceChannel=null;
+
+function renderLiveParticipants(participants,liveId){
+
+  const container=document.getElementById('liveParticipantsList');
+
+  if(!container)return;
+
+  if(!isLiveHost || currentLiveId!==liveId){
+    container.innerHTML='';
+    return;
+  }
+
+  if(!participants.length){
+    container.innerHTML=
+      '<p style="color:#aaa">Aucun participant connecté pour le moment.</p>';
+    return;
+  }
+
+  container.innerHTML='';
+
+  participants.forEach(participant=>{
+
+    const card=document.createElement('div');
+
+    card.style.cssText=
+      'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;margin:8px 0;background:#222;border:1px solid #444;border-radius:10px;flex-wrap:wrap;';
+
+    const name=document.createElement('strong');
+    name.textContent=participant.username;
+
+    const status=document.createElement('span');
+    status.textContent='Micro non autorisé';
+    status.style.color='#ffbd45';
+
+    const button=document.createElement('button');
+    button.textContent='🎤 AUTORISER';
+    button.style.cssText=
+      'padding:9px 12px;border:0;border-radius:7px;background:#168b45;color:white;cursor:pointer;';
+
+    button.onclick=async()=>{
+
+      button.disabled=true;
+      button.textContent='Patiente...';
+
+      try{
+
+        const {error}=await supabaseClient
+          .from('live_speaker_permissions')
+          .upsert({
+            live_id:liveId,
+            user_id:participant.user_id,
+            allowed:true,
+            updated_at:new Date().toISOString()
+          },{
+            onConflict:'live_id,user_id'
+          });
+
+        if(error)throw error;
+
+        status.textContent='Micro autorisé';
+        status.style.color='#42df83';
+
+        button.textContent='🔇 COUPER';
+        button.style.background='#a83232';
+
+        button.disabled=false;
+
+        button.onclick=()=>revokeLiveParticipant(
+          liveId,
+          participant.user_id,
+          button,
+          status
+        );
+
+      }catch(error){
+
+        console.error('Erreur autorisation participant:',error);
+
+        button.textContent='Réessayer';
+        button.disabled=false;
+
+        alert('Impossible d’autoriser ce participant : '+error.message);
+      }
+
+    };
+
+    card.appendChild(name);
+    card.appendChild(status);
+    card.appendChild(button);
+
+    container.appendChild(card);
+
+  });
+
+}
 function listenLiveParticipants(liveId){
 
   if(livePresenceChannel){
