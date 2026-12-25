@@ -1033,12 +1033,13 @@ console.log('Caméra activée :',videoTrack.getMediaStreamTrack().enabled);
     // Publier le son ET l'image
     await agoraClient.publish([audioTrack,videoTrack]);liveStatus('🔴 EPHPHATHA LIVE EST EN DIRECT !');
 
-    currentLiveId=live.id;
-    currentLiveChannel=live.channel;
-    isLiveHost=true;
-    selectedLiveId=live.id;const allowSpeakersBtn=document.getElementById('allowSpeakersBtn');
-const blockSpeakersBtn=document.getElementById('blockSpeakersBtn');
+ currentLiveId=live.id;
+currentLiveChannel=live.channel;
+isLiveHost=true;
+selectedLiveId=live.id;
 
+// Écouter les participants connectés
+listenLiveParticipants(live.id);
 if(allowSpeakersBtn){
   allowSpeakersBtn.hidden=false;
   allowSpeakersBtn.disabled=false;
