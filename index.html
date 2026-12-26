@@ -106,7 +106,270 @@
   }
 }
 
-}</style>
+
+/* ===== EPHPHATHA LIVE : ECRAN ADAPTE AUX SPECTATEURS ===== */
+
+#liveVideoContainer {
+  width: 100%;
+  min-height: 0;
+  margin: 8px 0;
+  padding: 6px;
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+#liveLocalVideo.live-video-grid {
+  width: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px;
+  gap: 8px;
+  align-items: start;
+}
+
+.live-video-tile.live-main-video {
+  grid-column: 1;
+  grid-row: 1 / span 10;
+  min-height: 300px;
+  aspect-ratio: 16 / 9;
+}
+
+.live-video-tile.live-small-video {
+  grid-column: 2;
+  min-height: 100px;
+  aspect-ratio: 16 / 9;
+}
+
+.live-video-screen {
+  width: 100%;
+  height: 100%;
+  min-height: 100px;
+  background: #000;
+  overflow: hidden;
+}
+
+.live-video-screen video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+
+@media (max-width: 600px) {
+  #liveVideoContainer {
+    margin: 4px 0;
+    padding: 3px;
+  }
+
+  #liveLocalVideo.live-video-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .live-video-tile.live-main-video {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    min-height: 220px;
+  }
+
+  .live-video-tile.live-small-video {
+    grid-column: auto;
+    min-height: 100px;
+  }
+}
+
+/* ===== EPHPHATHA LIVE : COMMANDES ET DISCUSSION ===== */
+
+.live-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  margin: 8px 0;
+  padding: 10px;
+  background: #151515;
+  border-radius: 12px;
+}
+
+.live-controls button,
+.live-chat-form button {
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 1px solid #d6a62e;
+  border-radius: 8px;
+  background: #222;
+  color: white;
+  cursor: pointer;
+}
+
+.live-controls input,
+.live-controls select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+.live-chat {
+  width: 100%;
+  margin: 8px 0;
+  padding: 12px;
+  background: #151515;
+  border-radius: 12px;
+}
+
+.live-chat-messages {
+  max-height: 220px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.live-chat-form {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.live-chat-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+#liveParticipantsPanel {
+  width: 100%;
+  margin: 8px 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: #151515;
+}
+
+@media (max-width: 600px) {
+  .live-controls {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .live-controls button {
+    flex: 1 1 45%;
+    font-size: 12px;
+  }
+
+  .live-chat-form {
+    flex-wrap: wrap;
+  }
+
+  .live-chat-form input {
+    width: 100%;
+  }
+}
+
+/* ===== EPHPHATHA SHORTS : ESPACE LIVE MOBILE ===== */
+
+#liveVideoContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  background: #050505;
+  padding: 8px;
+  border-radius: 14px;
+}
+
+#liveStatus {
+  color: #fff;
+  font-size: 13px;
+  text-align: center;
+  margin: 4px;
+}
+
+#liveVideoContainer .live-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0;
+}
+
+#liveVideoContainer .live-controls button {
+  flex: 1 1 140px;
+  min-height: 44px;
+  font-size: 12px;
+}
+
+#liveChat {
+  margin: 0;
+  padding: 10px;
+  background: #111;
+  border: 1px solid #333;
+}
+
+#liveChatMessages {
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+#liveChat h3 {
+  margin: 4px 0 10px;
+  font-size: 15px;
+}
+
+@media (max-width: 600px) {
+  #liveVideoContainer {
+    padding: 5px;
+    gap: 6px;
+  }
+
+  #liveVideoContainer .live-controls button {
+    flex: 1 1 45%;
+    min-height: 42px;
+    font-size: 11px;
+  }
+
+  #liveChatMessages {
+    max-height: 110px;
+  }
+}
+
+/* ===== EPHPHATHA LIVE : VIDEO PRIORITAIRE ===== */
+
+#liveVideoContainer #liveLocalVideo {
+  width: 100%;
+  min-height: 0;
+  max-height: none;
+}
+
+#liveVideoContainer .live-video-tile.live-main-video {
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+}
+
+#liveVideoContainer .live-main-video .live-video-screen {
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+}
+
+#liveVideoContainer .live-video-tile.live-small-video {
+  min-height: 90px;
+}
+
+@media (max-width: 600px) {
+  #liveVideoContainer .live-video-tile.live-main-video {
+    min-height: 240px;
+    aspect-ratio: 9 / 12;
+  }
+
+  #liveVideoContainer .live-main-video .live-video-screen {
+    min-height: 240px;
+    aspect-ratio: 9 / 12;
+  }
+
+  #liveVideoContainer .live-video-tile.live-small-video {
+    min-height: 100px;
+  }
+}
+
+</style>
 </head>
 <body>
 <header><div class="logo">EPHPHATHA <span>SHORTS</span></div><button id="profileButton" onclick="showPage('profile')">👤 Mon profil</button></header>
@@ -539,6 +802,7 @@ async function stopEphphathaLive(){
 
     currentLiveId=null;
     currentLiveChannel=null;
+    currentLiveHostAgoraUid=null;
     selectedLiveId=null;
     isLiveHost=false;
 
@@ -636,7 +900,9 @@ function createLiveVideoTile(uid,label){
 
   tile=document.createElement('div');
   tile.id=tileId;
-  tile.className='live-video-tile';
+  const isLocalHost=String(uid)==='local-host';
+  const isRemoteHost=!!currentLiveHostAgoraUid && String(uid)==='remote-'+String(currentLiveHostAgoraUid);
+  tile.className='live-video-tile '+((isLocalHost||isRemoteHost)?'live-main-video':'live-small-video');
 
   const videoBox=document.createElement('div');
   videoBox.className='live-video-screen';
@@ -1215,63 +1481,93 @@ function updateHeader(){document.getElementById('profileButton').textContent=cur
 async function signOut(){if(isLiveHost&&currentLiveId){alert('Arrête ton direct avant de te déconnecter.');showPage('live');return;}const {error}=await supabaseClient.auth.signOut();if(error)alert(error.message);await refreshSession();showPage('home');}
 
 /* AUTRES PAGES */
-async function renderOtherPage(page){const content=document.getElementById('pageContent');if(page==='live'){content.innerHTML=`<div class="live-container"><h2>🔴 EPHPHATHA LIVE</h2><p>Partage tes moments en direct avec la communauté.</p>
-<div id="liveVideoContainer">
-  <div id="liveLocalVideo"></div>
-  <p id="liveStatus">Aucun direct sélectionné.</p>
+async function renderOtherPage(page){
+  const content=document.getElementById('pageContent');
+  if(!content)return;
 
-  <div class="live-controls">
-    <input type="text" id="liveTitle" placeholder="Donne un titre à ton direct" maxlength="100">
+  if(page==='live'){
+    content.innerHTML=`
+      <div class="live-container">
+        <h2>🔴 EPHPHATHA LIVE</h2>
+        <p>Partage tes moments en direct avec la communauté.</p>
+        <div id="liveVideoContainer">
+          <div id="liveLocalVideo"></div>
+          <p id="liveStatus">Aucun direct sélectionné.</p>
+          <div class="live-controls">
+            <input type="text" id="liveTitle" placeholder="Donne un titre à ton direct" maxlength="100">
+            <select id="liveMode">
+              <option value="host_only">🔒 Seul le diffuseur peut parler</option>
+              <option value="participatory">🎤 Tout le monde peut parler</option>
+            </select>
+            <button id="startLiveBtn" onclick="startEphphathaLive()">🔴 DÉMARRER UN LIVE</button>
+            <button id="liveMicBtn" onclick="toggleLiveMicrophone()" hidden>🎤 COUPER LE MICRO</button>
+            <button id="liveCameraBtn" onclick="toggleLiveCamera()" hidden>📷 COUPER LA CAMÉRA</button>
+            <button id="allowSpeakersBtn" onclick="setLiveSpeakersPermission(true)" hidden>🎤 AUTORISER LES MICROPHONES</button>
+            <button id="blockSpeakersBtn" onclick="setLiveSpeakersPermission(false)" hidden>🔇 BLOQUER LES MICROPHONES</button>
+            <button id="participantMicBtn" onclick="toggleParticipantMicrophone()" hidden>🎤 ACTIVER MON MICRO</button>
+            <button id="participantCameraBtn" onclick="toggleParticipantCamera()" hidden>📷 ACTIVER MA CAMÉRA</button>
+            <button id="stopLiveBtn" onclick="stopEphphathaLive()" hidden>⏹ ARRÊTER MON LIVE</button>
+          </div>
+          <div id="liveChat" class="live-chat" hidden>
+            <h3>💬 Discussion du direct</h3>
+            <div id="liveChatMessages" class="live-chat-messages"></div>
+            <div class="live-chat-form">
+              <input id="liveChatInput" maxlength="500" placeholder="Écris un commentaire...">
+              <button onclick="sendLiveComment()">Envoyer</button>
+            </div>
+            <p id="liveChatStatus" class="live-note"></p>
+          </div>
+        </div>
+        <section id="liveParticipantsPanel" class="panel" hidden>
+          <h3>👥 Participants connectés</h3>
+          <p class="muted">Autorise ou bloque le microphone de chaque spectateur individuellement.</p>
+          <div id="liveParticipantsList"><p class="muted">En attente des spectateurs...</p></div>
+        </section>
+        <p class="live-note">Pour diffuser, autorise l’accès à ta caméra et à ton microphone. Garde cette page ouverte pendant ton direct. Les visiteurs peuvent regarder sans compte. Pour parler, connecte-toi ; le diffuseur doit ensuite autoriser ton microphone.</p>
+        <h3>Directs en cours</h3>
+        <div id="liveList">Chargement des directs...</div>
+      </div>`;
 
-    <select id="liveMode">
-      <option value="host_only">🔒 Seul le diffuseur peut parler</option>
-      <option value="participatory">🎤 Tout le monde peut parler</option>
-    </select>
+    if(isLiveHost && currentLiveId){
+      const startBtn=document.getElementById('startLiveBtn');
+      const stopBtn=document.getElementById('stopLiveBtn');
+      const micBtn=document.getElementById('liveMicBtn');
+      const cameraBtn=document.getElementById('liveCameraBtn');
+      const allowBtn=document.getElementById('allowSpeakersBtn');
+      if(startBtn)startBtn.hidden=true;
+      if(stopBtn)stopBtn.hidden=false;
+      if(micBtn){micBtn.hidden=false;micBtn.textContent=liveMicEnabled?'🎤 COUPER LE MICRO':'🎤 ACTIVER LE MICRO';}
+      if(cameraBtn){cameraBtn.hidden=false;cameraBtn.textContent=liveCameraEnabled?'📷 COUPER LA CAMÉRA':'📷 ACTIVER LA CAMÉRA';}
+      if(allowBtn)allowBtn.hidden=false;
+      const panel=document.getElementById('liveParticipantsPanel');
+      if(panel)panel.hidden=false;
+      if(liveVideoTrack){
+        const box=createLiveVideoTile('local-host','Diffuseur');
+        if(box)liveVideoTrack.play(box);
+      }
+      liveStatus('🔴 Tu es en direct. Garde cette page ouverte.');
+      listenLiveParticipants(currentLiveId,currentLiveHostAgoraUid);
+    }else if(selectedLiveId && agoraClient){
+      liveStatus('🟢 Connecté au direct.');
+    }
 
-    <button id="startLiveBtn" onclick="startEphphathaLive()">🔴 DÉMARRER UN LIVE</button>
-    <button id="liveMicBtn" onclick="toggleLiveMicrophone()" hidden>🎤 COUPER LE MICRO</button>
-    <button id="liveCameraBtn" onclick="toggleLiveCamera()" hidden>📷 COUPER LA CAMÉRA</button>
-    <button id="allowSpeakersBtn" onclick="setLiveSpeakersPermission(true)" hidden>🎤 AUTORISER LES MICROPHONES</button>
-    <button id="blockSpeakersBtn" onclick="setLiveSpeakersPermission(false)" hidden>🔇 BLOQUER LES MICROPHONES</button>
-    <button id="participantMicBtn" onclick="toggleParticipantMicrophone()" hidden>🎤 ACTIVER MON MICRO</button>
-    <button id="participantCameraBtn" onclick="toggleParticipantCamera()" hidden>📷 ACTIVER MA CAMÉRA</button>
-    <button id="stopLiveBtn" onclick="stopEphphathaLive()" hidden>⏹ ARRÊTER MON LIVE</button>
-  </div>
+    startLivePolling();
+    return;
+  }
 
-  <div id="liveChat" class="live-chat" hidden>
-    <h3>💬 Discussion du direct</h3>
-    <div id="liveChatMessages" class="live-chat-messages"></div>
-    <div class="live-chat-form">
-      <input id="liveChatInput" maxlength="500" placeholder="Écris un commentaire...">
-      <button onclick="sendLiveComment()">Envoyer</button>
-    </div>
-    <p id="liveChatStatus" class="live-note"></p>
-  </div>
-</div>
-
-<section id="liveParticipantsPanel" class="panel" hidden>
-  <h3>👥 Participants connectés</h3>
-  <p class="muted">Autorise ou bloque le microphone de chaque spectateur individuellement.</p>
-  <div id="liveParticipantsList">
-    <p class="muted">En attente des spectateurs...</p>
-  </div>
-</section>
-
-<p class="live-note">Pour diffuser, autorise l’accès à ta caméra et à ton microphone. Garde cette page ouverte pendant ton direct. Les visiteurs peuvent regarder sans compte. Pour parler, connecte-toi ; le diffuseur doit ensuite autoriser ton microphone.</p>
-
-<h3>Directs en cours</h3>
-<div id="liveList">Chargement des directs...</div>
-  document.getElementById('startLiveBtn').hidden=true;
-  document.getElementById('stopLiveBtn').hidden=false;
-  document.getElementById('liveMicBtn').hidden=false;
-  document.getElementById('liveCameraBtn').hidden=false;
-  document.getElementById('allowSpeakersBtn').hidden=false;
-  document.getElementById('blockSpeakersBtn').hidden=true;
-  const participantPanel=document.getElementById('liveParticipantsPanel');
-  if(participantPanel)participantPanel.hidden=false;
-  listenLiveParticipants(currentLiveId);
-  liveStatus('Tu es en direct. Garde cette page ouverte.');
-}}else if(page==='profile'){if(!currentUser){content.innerHTML='<p>Connecte-toi ou crée un compte pour accéder à ton profil.</p><button class="primary" onclick="showAuth(\'signup\')">Créer un compte</button> <button class="secondary" onclick="showAuth(\'login\')">Se connecter</button>';}else{const {data:profile}=await supabaseClient.from('profiles').select('*').eq('id',currentUser.id).maybeSingle();content.innerHTML=`<p><strong>${escapeHtml(profile?.username||currentUser.email.split('@')[0])}</strong></p><p class="muted">${escapeHtml(currentUser.email)}</p><p>${escapeHtml(profile?.bio||'Aucune biographie pour le moment.')}</p><button class="secondary" onclick="signOut()">Se déconnecter</button>`;}}else content.innerHTML='<p>Découvre les vidéos et les créateurs de notre communauté dans le fil d’accueil.</p><button class="primary" onclick="showPage(\'home\')">Voir les vidéos</button>';}
+  stopLivePolling();
+  if(page==='profile'){
+    if(!currentUser){
+      content.innerHTML='<p>Connecte-toi ou crée un compte pour accéder à ton profil.</p><button class="primary" onclick="showAuth(\'signup\')">Créer un compte</button> <button class="secondary" onclick="showAuth(\'login\')">Se connecter</button>';
+    }else{
+      const {data:profile,error}=await supabaseClient.from('profiles').select('*').eq('id',currentUser.id).maybeSingle();
+      if(error)console.warn('Chargement du profil :',error.message);
+      content.innerHTML=`<p><strong>${escapeHtml(profile?.username||currentUser.email.split('@')[0])}</strong></p><p class="muted">${escapeHtml(currentUser.email)}</p><p>${escapeHtml(profile?.bio||'Aucune biographie pour le moment.')}</p><button class="secondary" onclick="signOut()">Se déconnecter</button>`;
+    }
+  }else{
+    content.innerHTML='<p>Découvre les vidéos et les créateurs de notre communauté dans le fil d’accueil.</p><button class="primary" onclick="showPage(\'home\')">Voir les vidéos</button>';
+  }
+}
 
 /* SYSTÈME LIVE AGORA */
 
@@ -1369,6 +1665,7 @@ const {data:live,error}=await supabaseClient
     createdLiveId=live.id;
 liveStatus('Direct enregistré. Récupération du jeton Agora...');
     const tokenData=await getLiveToken(live.id,'publisher');
+    currentLiveHostAgoraUid=tokenData.uid;
 liveStatus('Jeton reçu. Connexion au serveur Agora...');
     agoraClient=AgoraRTC.createClient({mode:'live',codec:'vp8'});// RECEVOIR LE SON DES PARTICIPANTS DU LIVE
 attachLiveViewerHandlers(agoraClient);
@@ -1470,6 +1767,13 @@ if(micBtn){
     liveBusy=false;
     if(startBtn&&!isLiveHost)startBtn.disabled=false;
   }
+}
+
+
+/* Le chat LIVE reste désactivé tant qu’une table dédiée n’est pas configurée. */
+function sendLiveComment(){
+  const status=document.getElementById('liveChatStatus');
+  if(status)status.textContent='La discussion LIVE sera activée après la configuration de son espace de stockage.';
 }
 
 /* CHARGEMENT DES VIDÉOS */
@@ -1709,271 +2013,10 @@ function getVisitorId(){let id=localStorage.getItem('ephphatha_shorts_visitor');
 async function shareVideo(videoId){const url=location.origin+location.pathname+'#video-'+videoId;if(navigator.share){try{await navigator.share({title:'EPHPHATHA SHORTS',text:'Regarde cette vidéo !',url});}catch(e){}}else{try{await navigator.clipboard.writeText(url);alert('Lien copié !');}catch(e){prompt('Copie ce lien :',url);}}}
 
 /* INITIALISATION */
-async function init(){if(!window.supabase||!window.supabase.createClient){alert('Le module Supabase ne s’est pas chargé. Vérifie ta connexion Internet puis actualise la page.');return;}supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);await refreshSession();supabaseClient.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateHeader();});await loadVideos();}
+async function init(){try{if(!window.supabase||!window.supabase.createClient){throw new Error('Le module Supabase ne s’est pas chargé. Vérifie ta connexion Internet puis actualise la page.');}supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);await refreshSession();supabaseClient.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateHeader();});await loadVideos();}catch(error){console.error('Initialisation EPHPHATHA SHORTS :',error);const feed=document.getElementById('feed');if(feed)feed.innerHTML='<div class="video-placeholder"><strong>EPHPHATHA SHORTS</strong><p>Impossible de démarrer l’application : '+escapeHtml(error.message||error)+'</p></div>';}}
 window.addEventListener('beforeunload',()=>{stopLivePolling();if(agoraClient){try{agoraClient.leave();}catch(e){}}});
 init();
 
-/* ===== EPHPHATHA LIVE : ECRAN ADAPTE AUX SPECTATEURS ===== */
-
-#liveVideoContainer {
-  width: 100%;
-  min-height: 0;
-  margin: 8px 0;
-  padding: 6px;
-  background: #000;
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-#liveLocalVideo.live-video-grid {
-  width: 100%;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 180px;
-  gap: 8px;
-  align-items: start;
-}
-
-.live-video-tile.live-main-video {
-  grid-column: 1;
-  grid-row: 1 / span 10;
-  min-height: 300px;
-  aspect-ratio: 16 / 9;
-}
-
-.live-video-tile.live-small-video {
-  grid-column: 2;
-  min-height: 100px;
-  aspect-ratio: 16 / 9;
-}
-
-.live-video-screen {
-  width: 100%;
-  height: 100%;
-  min-height: 100px;
-  background: #000;
-  overflow: hidden;
-}
-
-.live-video-screen video {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: contain !important;
-}
-
-@media (max-width: 600px) {
-  #liveVideoContainer {
-    margin: 4px 0;
-    padding: 3px;
-  }
-
-  #liveLocalVideo.live-video-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 5px;
-  }
-
-  .live-video-tile.live-main-video {
-    grid-column: 1 / -1;
-    grid-row: auto;
-    min-height: 220px;
-  }
-
-  .live-video-tile.live-small-video {
-    grid-column: auto;
-    min-height: 100px;
-  }
-}
-
-/* ===== EPHPHATHA LIVE : COMMANDES ET DISCUSSION ===== */
-
-.live-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  width: 100%;
-  margin: 8px 0;
-  padding: 10px;
-  background: #151515;
-  border-radius: 12px;
-}
-
-.live-controls button,
-.live-chat-form button {
-  min-height: 42px;
-  padding: 10px 14px;
-  border: 1px solid #d6a62e;
-  border-radius: 8px;
-  background: #222;
-  color: white;
-  cursor: pointer;
-}
-
-.live-controls input,
-.live-controls select {
-  min-width: 0;
-  max-width: 100%;
-  padding: 12px;
-  border-radius: 8px;
-}
-
-.live-chat {
-  width: 100%;
-  margin: 8px 0;
-  padding: 12px;
-  background: #151515;
-  border-radius: 12px;
-}
-
-.live-chat-messages {
-  max-height: 220px;
-  overflow-y: auto;
-  overflow-wrap: anywhere;
-}
-
-.live-chat-form {
-  display: flex;
-  gap: 8px;
-  width: 100%;
-}
-
-.live-chat-form input {
-  flex: 1;
-  min-width: 0;
-  padding: 12px;
-  border-radius: 8px;
-}
-
-#liveParticipantsPanel {
-  width: 100%;
-  margin: 8px 0;
-  padding: 12px;
-  border-radius: 12px;
-  background: #151515;
-}
-
-@media (max-width: 600px) {
-  .live-controls {
-    gap: 6px;
-    padding: 8px;
-  }
-
-  .live-controls button {
-    flex: 1 1 45%;
-    font-size: 12px;
-  }
-
-  .live-chat-form {
-    flex-wrap: wrap;
-  }
-
-  .live-chat-form input {
-    width: 100%;
-  }
-}
-
-/* ===== EPHPHATHA SHORTS : ESPACE LIVE MOBILE ===== */
-
-#liveVideoContainer {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-  background: #050505;
-  padding: 8px;
-  border-radius: 14px;
-}
-
-#liveStatus {
-  color: #fff;
-  font-size: 13px;
-  text-align: center;
-  margin: 4px;
-}
-
-#liveVideoContainer .live-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin: 0;
-}
-
-#liveVideoContainer .live-controls button {
-  flex: 1 1 140px;
-  min-height: 44px;
-  font-size: 12px;
-}
-
-#liveChat {
-  margin: 0;
-  padding: 10px;
-  background: #111;
-  border: 1px solid #333;
-}
-
-#liveChatMessages {
-  max-height: 150px;
-  overflow-y: auto;
-}
-
-#liveChat h3 {
-  margin: 4px 0 10px;
-  font-size: 15px;
-}
-
-@media (max-width: 600px) {
-  #liveVideoContainer {
-    padding: 5px;
-    gap: 6px;
-  }
-
-  #liveVideoContainer .live-controls button {
-    flex: 1 1 45%;
-    min-height: 42px;
-    font-size: 11px;
-  }
-
-  #liveChatMessages {
-    max-height: 110px;
-  }
-}
-
-/* ===== EPHPHATHA LIVE : VIDEO PRIORITAIRE ===== */
-
-#liveVideoContainer #liveLocalVideo {
-  width: 100%;
-  min-height: 0;
-  max-height: none;
-}
-
-#liveVideoContainer .live-video-tile.live-main-video {
-  min-height: 0;
-  aspect-ratio: 16 / 9;
-}
-
-#liveVideoContainer .live-main-video .live-video-screen {
-  min-height: 0;
-  aspect-ratio: 16 / 9;
-}
-
-#liveVideoContainer .live-video-tile.live-small-video {
-  min-height: 90px;
-}
-
-@media (max-width: 600px) {
-  #liveVideoContainer .live-video-tile.live-main-video {
-    min-height: 240px;
-    aspect-ratio: 9 / 12;
-  }
-
-  #liveVideoContainer .live-main-video .live-video-screen {
-    min-height: 240px;
-    aspect-ratio: 9 / 12;
-  }
-
-  #liveVideoContainer .live-video-tile.live-small-video {
-    min-height: 100px;
-  }
-}
 </script>
 </body>
 </html>
