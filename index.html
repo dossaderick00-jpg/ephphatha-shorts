@@ -1211,30 +1211,52 @@ function updateHeader(){document.getElementById('profileButton').textContent=cur
 async function signOut(){if(isLiveHost&&currentLiveId){alert('Arrête ton direct avant de te déconnecter.');showPage('live');return;}const {error}=await supabaseClient.auth.signOut();if(error)alert(error.message);await refreshSession();showPage('home');}
 
 /* AUTRES PAGES */
-async function renderOtherPage(page){const content=document.getElementById('pageContent');if(page==='live'){content.innerHTML=`<div class="live-container"><h2>🔴 EPHPHATHA LIVE</h2><p>Partage tes moments en direct avec la communauté.</p><div id="liveVideoContainer"><div id="liveLocalVideo"></div><p id="liveStatus">Aucun direct sélectionné.</p></div><div class="live-controls"><input type="text" id="liveTitle" placeholder="Donne un titre à ton direct" maxlength="100">
+async function renderOtherPage(page){const content=document.getElementById('pageContent');if(page==='live'){content.innerHTML=`<div class="live-container"><h2>🔴 EPHPHATHA LIVE</h2><p>Partage tes moments en direct avec la communauté.</p>
+<div id="liveVideoContainer">
+  <div id="liveLocalVideo"></div>
+  <p id="liveStatus">Aucun direct sélectionné.</p>
 
-<select id="liveMode" style="padding:14px;border-radius:8px;background:#222;color:white;border:1px solid #444">
-  <option value="host_only">🔒 Seul le diffuseur peut parler</option>
-  <option value="participatory">🎤 Tout le monde peut parler</option>
-</select><button id="startLiveBtn" onclick="startEphphathaLive()">🔴 DÉMARRER UN LIVE</button><button id="liveMicBtn" onclick="toggleLiveMicrophone()" hidden>🎤 COUPER LE MICRO</button>
+  <div class="live-controls">
+    <input type="text" id="liveTitle" placeholder="Donne un titre à ton direct" maxlength="100">
 
-<button id="liveCameraBtn" onclick="toggleLiveCamera()" hidden>📷 COUPER LA CAMÉRA</button><button id="allowSpeakersBtn"
-  onclick="setLiveSpeakersPermission(true)"
-  hidden>
-  🎤 AUTORISER LES MICROPHONES
-</button>
+    <select id="liveMode">
+      <option value="host_only">🔒 Seul le diffuseur peut parler</option>
+      <option value="participatory">🎤 Tout le monde peut parler</option>
+    </select>
 
-<button id="blockSpeakersBtn"
-  onclick="setLiveSpeakersPermission(false)"
-  hidden>
-  🔇 BLOQUER LES MICROPHONES
-</button><button id="participantMicBtn" onclick="toggleParticipantMicrophone()" hidden>
-  🎤 ACTIVER MON MICRO
-</button>
-<button id="participantCameraBtn" onclick="toggleParticipantCamera()" hidden>
-  📷 ACTIVER MA CAMÉRA
-</button>
-<button id="stopLiveBtn" onclick="stopEphphathaLive()" hidden>⏹ ARRÊTER MON LIVE</button></div><section id="liveParticipantsPanel" class="panel" hidden><h3>👥 Participants connectés</h3><p class="muted">Autorise ou bloque le microphone de chaque spectateur individuellement.</p><div id="liveParticipantsList"><p class="muted">En attente des spectateurs...</p></div></section><p class="live-note">Pour diffuser, autorise l’accès à ta caméra et à ton microphone. Garde cette page ouverte pendant ton direct. Les visiteurs peuvent regarder sans compte. Pour parler, connecte-toi ; le diffuseur doit ensuite autoriser ton microphone.</p><h3>Directs en cours</h3><div id="liveList">Chargement des directs...</div><div id="liveChat" class="live-chat" hidden><h3>💬 Discussion du direct</h3><div id="liveChatMessages" class="live-chat-messages"></div><div class="live-chat-form"><input id="liveChatInput" maxlength="500" placeholder="Écris un commentaire..."><button onclick="sendLiveComment()">Envoyer</button></div><p id="liveChatStatus" class="live-note"></p></div></div>`;startLivePolling();if(isLiveHost&&currentLiveId){
+    <button id="startLiveBtn" onclick="startEphphathaLive()">🔴 DÉMARRER UN LIVE</button>
+    <button id="liveMicBtn" onclick="toggleLiveMicrophone()" hidden>🎤 COUPER LE MICRO</button>
+    <button id="liveCameraBtn" onclick="toggleLiveCamera()" hidden>📷 COUPER LA CAMÉRA</button>
+    <button id="allowSpeakersBtn" onclick="setLiveSpeakersPermission(true)" hidden>🎤 AUTORISER LES MICROPHONES</button>
+    <button id="blockSpeakersBtn" onclick="setLiveSpeakersPermission(false)" hidden>🔇 BLOQUER LES MICROPHONES</button>
+    <button id="participantMicBtn" onclick="toggleParticipantMicrophone()" hidden>🎤 ACTIVER MON MICRO</button>
+    <button id="participantCameraBtn" onclick="toggleParticipantCamera()" hidden>📷 ACTIVER MA CAMÉRA</button>
+    <button id="stopLiveBtn" onclick="stopEphphathaLive()" hidden>⏹ ARRÊTER MON LIVE</button>
+  </div>
+
+  <div id="liveChat" class="live-chat" hidden>
+    <h3>💬 Discussion du direct</h3>
+    <div id="liveChatMessages" class="live-chat-messages"></div>
+    <div class="live-chat-form">
+      <input id="liveChatInput" maxlength="500" placeholder="Écris un commentaire...">
+      <button onclick="sendLiveComment()">Envoyer</button>
+    </div>
+    <p id="liveChatStatus" class="live-note"></p>
+  </div>
+</div>
+
+<section id="liveParticipantsPanel" class="panel" hidden>
+  <h3>👥 Participants connectés</h3>
+  <p class="muted">Autorise ou bloque le microphone de chaque spectateur individuellement.</p>
+  <div id="liveParticipantsList">
+    <p class="muted">En attente des spectateurs...</p>
+  </div>
+</section>
+
+<p class="live-note">Pour diffuser, autorise l’accès à ta caméra et à ton microphone. Garde cette page ouverte pendant ton direct. Les visiteurs peuvent regarder sans compte. Pour parler, connecte-toi ; le diffuseur doit ensuite autoriser ton microphone.</p>
+
+<h3>Directs en cours</h3>
+<div id="liveList">Chargement des directs...</div>
   document.getElementById('startLiveBtn').hidden=true;
   document.getElementById('stopLiveBtn').hidden=false;
   document.getElementById('liveMicBtn').hidden=false;
@@ -1842,6 +1864,72 @@ init();
 
   .live-chat-form input {
     width: 100%;
+  }
+}
+
+/* ===== EPHPHATHA SHORTS : ESPACE LIVE MOBILE ===== */
+
+#liveVideoContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  background: #050505;
+  padding: 8px;
+  border-radius: 14px;
+}
+
+#liveStatus {
+  color: #fff;
+  font-size: 13px;
+  text-align: center;
+  margin: 4px;
+}
+
+#liveVideoContainer .live-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0;
+}
+
+#liveVideoContainer .live-controls button {
+  flex: 1 1 140px;
+  min-height: 44px;
+  font-size: 12px;
+}
+
+#liveChat {
+  margin: 0;
+  padding: 10px;
+  background: #111;
+  border: 1px solid #333;
+}
+
+#liveChatMessages {
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+#liveChat h3 {
+  margin: 4px 0 10px;
+  font-size: 15px;
+}
+
+@media (max-width: 600px) {
+  #liveVideoContainer {
+    padding: 5px;
+    gap: 6px;
+  }
+
+  #liveVideoContainer .live-controls button {
+    flex: 1 1 45%;
+    min-height: 42px;
+    font-size: 11px;
+  }
+
+  #liveChatMessages {
+    max-height: 110px;
   }
 }
 </script>
