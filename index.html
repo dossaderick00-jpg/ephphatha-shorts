@@ -695,16 +695,20 @@ function attachLiveViewerHandlers(client){
     }
   });
 
-   client.on('user-unpublished',(user,mediaType)=>{
-    console.log('Piste arrêtée :',mediaType,user.uid);
+client.on('user-unpublished',(user,mediaType)=>{
+  console.log('Piste arrêtée :',mediaType,user.uid);
 
-    if(mediaType==='video'){
-      removeLiveVideoTile('remote-'+user.uid);
-      removeLiveVideoTile('remote-host');
-    }
-  });
+  if(mediaType==='video'){
+    removeLiveVideoTile('remote-'+user.uid);
+  }
+});
 
-}
+client.on('user-left',(user)=>{
+  console.log('Participant déconnecté :',user.uid);
+  removeLiveVideoTile('remote-'+user.uid);
+});
+
+} 
 
 // Reconnecter un participant en simple spectateur quand le diffuseur bloque les micros.
 async function reconnectParticipantAsAudience(){
@@ -1930,6 +1934,44 @@ init();
 
   #liveChatMessages {
     max-height: 110px;
+  }
+}
+
+/* ===== EPHPHATHA LIVE : VIDEO PRIORITAIRE ===== */
+
+#liveVideoContainer #liveLocalVideo {
+  width: 100%;
+  min-height: 0;
+  max-height: none;
+}
+
+#liveVideoContainer .live-video-tile.live-main-video {
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+}
+
+#liveVideoContainer .live-main-video .live-video-screen {
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+}
+
+#liveVideoContainer .live-video-tile.live-small-video {
+  min-height: 90px;
+}
+
+@media (max-width: 600px) {
+  #liveVideoContainer .live-video-tile.live-main-video {
+    min-height: 240px;
+    aspect-ratio: 9 / 12;
+  }
+
+  #liveVideoContainer .live-main-video .live-video-screen {
+    min-height: 240px;
+    aspect-ratio: 9 / 12;
+  }
+
+  #liveVideoContainer .live-video-tile.live-small-video {
+    min-height: 100px;
   }
 }
 </script>
