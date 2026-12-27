@@ -459,6 +459,116 @@
   .live-controls button { font-size:12px; }
 }
 
+
+/* ==========================================
+   EPHPHATHA SHORTS — LIVE FORMAT TIKTOK 9:16
+   Correction visuelle uniquement
+   ========================================== */
+
+#liveVideoContainer {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 0 !important;
+  padding: 8px !important;
+  gap: 10px !important;
+  overflow: hidden !important;
+}
+
+#liveLocalVideo.live-video-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)) !important;
+  align-items: start !important;
+  justify-items: center !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  gap: 8px !important;
+}
+
+/* Vidéo principale : diffuseur ou hôte reçu */
+#liveLocalVideo .live-video-tile.live-main-video {
+  grid-column: 1 / -1 !important;
+  grid-row: auto !important;
+  width: min(100%, 420px) !important;
+  max-width: 420px !important;
+  aspect-ratio: 9 / 16 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: 75vh !important;
+  justify-self: center !important;
+  position: relative !important;
+  overflow: hidden !important;
+  border: 2px solid #d6a62e !important;
+  border-radius: 12px !important;
+  background: #000 !important;
+}
+
+#liveLocalVideo .live-main-video .live-video-screen {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  aspect-ratio: 9 / 16 !important;
+  overflow: hidden !important;
+}
+
+/* Image vidéo sans déformation */
+#liveLocalVideo .live-main-video video,
+#liveLocalVideo .live-main-video .agora_video_player {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+/* Petites vidéos des autres participants */
+#liveLocalVideo .live-video-tile.live-small-video {
+  grid-column: auto !important;
+  width: min(100%, 130px) !important;
+  aspect-ratio: 9 / 16 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+#liveLocalVideo .live-small-video .live-video-screen {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+#liveLocalVideo .live-small-video video,
+#liveLocalVideo .live-small-video .agora_video_player {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+/* Statut, commandes et discussion */
+#liveStatus,
+#liveVideoContainer .live-controls,
+#liveChat {
+  width: 100% !important;
+  max-width: 600px !important;
+}
+
+@media (max-width: 600px) {
+  #liveVideoContainer {
+    padding: 4px !important;
+  }
+
+  #liveLocalVideo .live-video-tile.live-main-video {
+    width: min(100%, 390px) !important;
+    max-height: 72vh !important;
+  }
+
+  #liveLocalVideo .live-video-tile.live-small-video {
+    width: min(100%, 110px) !important;
+  }
+}
 </style>
 </head>
 <body>
