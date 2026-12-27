@@ -369,6 +369,96 @@
   }
 }
 
+
+
+/* ===== CORRECTION RESPONSIVE MOBILE : PAGE LIVE SPECTATEUR ===== */
+@media (max-width: 760px) {
+  html, body { width:100%; max-width:100%; overflow-x:hidden; }
+  .layout {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    width:100%; max-width:100%;
+    gap:10px; padding:10px;
+  }
+  .layout > nav {
+    position:static; width:100%; height:auto;
+    display:flex; flex-wrap:nowrap; gap:5px;
+    overflow-x:auto; padding:2px 0 7px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .layout > nav button {
+    display:inline-flex; align-items:center; justify-content:center;
+    flex:0 0 auto; width:auto; white-space:nowrap;
+    padding:10px 12px; font-size:13px;
+  }
+  .layout > main { width:100%; min-width:0; }
+  .layout > .right-panel { display:none; }
+  #otherPage {
+    width:100%; max-width:100%; min-width:0;
+    margin:10px 0; padding:12px;
+    overflow:hidden;
+  }
+  #pageContent { width:100%; min-width:0; }
+  .live-container {
+    width:100%; max-width:100%; min-width:0;
+    margin:0; padding:10px;
+    overflow:hidden; border-radius:12px;
+  }
+  .live-container, .live-container * { min-width:0; }
+  .live-container h2 { font-size:18px; line-height:1.3; overflow-wrap:anywhere; }
+  .live-container p, .live-note, #liveStatus {
+    max-width:100%; overflow-wrap:anywhere; word-break:normal;
+    line-height:1.45;
+  }
+  #liveVideoContainer {
+    width:100%; max-width:100%; min-width:0;
+    margin:8px 0; padding:5px; gap:6px;
+  }
+  #liveLocalVideo, #liveLocalVideo.live-video-grid {
+    width:100%; max-width:100%; min-width:0;
+  }
+  #liveLocalVideo.live-video-grid {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:5px;
+  }
+  .live-video-tile, .live-video-screen { min-width:0; max-width:100%; }
+  .live-video-tile.live-main-video {
+    grid-column:1 / -1; min-height:0; aspect-ratio:9 / 12;
+  }
+  .live-main-video .live-video-screen { min-height:0; aspect-ratio:9 / 12; }
+  .live-video-tile.live-small-video { grid-column:auto; min-height:0; }
+  .live-video-screen video { display:block; max-width:100%; }
+  #liveStatus { font-size:12px; padding:4px; }
+  .live-controls {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    width:100%; max-width:100%; gap:7px; padding:7px;
+  }
+  .live-controls input, .live-controls select {
+    grid-column:1 / -1; width:100%; max-width:100%; min-width:0;
+    margin:2px 0; font-size:14px;
+  }
+  .live-controls button {
+    width:100%; min-width:0; max-width:100%;
+    padding:9px 6px; font-size:11px; line-height:1.3;
+    white-space:normal; overflow-wrap:anywhere;
+  }
+  #liveChat, #liveParticipantsPanel, #liveList {
+    width:100%; max-width:100%; min-width:0; overflow:hidden;
+  }
+  .live-chat-form { display:flex; flex-wrap:nowrap; gap:6px; }
+  .live-chat-form input { flex:1 1 auto; width:0; min-width:0; }
+  .live-chat-form button { flex:0 0 auto; max-width:38%; padding:8px; }
+  #liveParticipantsList { width:100%; min-width:0; overflow-wrap:anywhere; }
+}
+
+@media (max-width: 380px) {
+  .layout { padding:7px; }
+  .live-container { padding:8px; }
+  .live-controls { grid-template-columns:minmax(0,1fr); }
+  .live-controls input, .live-controls select { grid-column:1; }
+  .live-controls button { font-size:12px; }
+}
+
 </style>
 </head>
 <body>
