@@ -1709,8 +1709,22 @@ async function joinLive(liveId){
     // à déclarer le spectateur et à lire la présence du diffuseur.
     const hostAgoraUid=await joinLivePresence(liveId,'viewer');
     currentLiveHostAgoraUid=hostAgoraUid;
-    console.log('Identifiant Agora du diffuseur :',currentLiveHostAgoraUid);
 
+// Reclasser la vidéo du diffuseur si elle est déjà arrivée.
+if(currentLiveHostAgoraUid!==null && currentLiveHostAgoraUid!==undefined){
+  const safeHostUid=String('remote-'+currentLiveHostAgoraUid)
+    .replace(/[^a-zA-Z0-9_-]/g,'_');
+
+  const hostTile=document.getElementById('live-tile-'+safeHostUid);
+
+  if(hostTile){
+    hostTile.classList.add('live-main-video');
+    hostTile.classList.remove('live-small-video');
+    console.log('✅ Vidéo du diffuseur reclassée en grand écran.');
+  }
+}
+
+console.log('Identifiant Agora du diffuseur :',currentLiveHostAgoraUid);
     listenLivePermission(liveId);
     await refreshParticipantMicPermission(liveId);
 
