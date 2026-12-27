@@ -570,6 +570,133 @@
   }
 }
 
+
+/* ===== EPHPHATHA SHORTS : DISPOSITION LIVE CORRIGEE ===== */
+
+/* Conserver les commandes et les autres éléments visibles */
+#liveVideoContainer {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+
+/* La grille ne contient que les vidéos */
+#liveVideoContainer #liveLocalVideo.live-video-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 160px !important;
+  grid-auto-rows: 100px;
+  gap: 8px !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+
+/* Grande vidéo du diffuseur */
+#liveVideoContainer .live-video-tile.live-main-video {
+  grid-column: 1 !important;
+  grid-row: 1 / span 5 !important;
+  width: 100% !important;
+  height: 500px !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+}
+
+/* Petites vidéos des participants */
+#liveVideoContainer .live-video-tile.live-small-video {
+  grid-column: 2 !important;
+  width: 100% !important;
+  height: 100px !important;
+  min-height: 0 !important;
+  aspect-ratio: 1 / 1 !important;
+}
+
+/* Image vidéo */
+#liveVideoContainer .live-video-screen {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
+#liveVideoContainer .live-video-screen video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+/* Garder toutes les commandes sous les vidéos */
+#liveVideoContainer .live-controls {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  position: relative !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  order: 3;
+}
+
+#liveVideoContainer #liveStatus {
+  order: 2;
+}
+
+#liveVideoContainer #liveChat {
+  order: 4;
+}
+
+/* Téléphones */
+@media (max-width: 760px) {
+  #liveVideoContainer #liveLocalVideo.live-video-grid {
+    grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)) !important;
+    grid-auto-rows: 82px;
+    gap: 7px !important;
+  }
+
+  #liveVideoContainer .live-video-tile.live-main-video {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    height: calc(100svh - 390px) !important;
+    min-height: 280px !important;
+    max-height: 600px !important;
+  }
+
+  #liveVideoContainer .live-video-tile.live-small-video {
+    grid-column: auto !important;
+    height: 82px !important;
+    min-height: 0 !important;
+    aspect-ratio: 1 / 1 !important;
+  }
+
+  #liveVideoContainer .live-controls {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    padding: 8px !important;
+  }
+
+  #liveVideoContainer .live-controls input,
+  #liveVideoContainer .live-controls select {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+  }
+
+  #liveVideoContainer .live-controls button {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 44px !important;
+    white-space: normal !important;
+  }
+}
+
+/* Très petits téléphones */
+@media (max-width: 380px) {
+  #liveVideoContainer .live-video-tile.live-main-video {
+    height: 300px !important;
+  }
+}
 </style>
 </head>
 <body>
