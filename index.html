@@ -1212,27 +1212,34 @@ async function joinLivePresence(liveId,role='viewer'){
   }
 
   const identity=currentUser?.id||getVisitorId();
-
   const channel=supabaseClient.channel('live-presence-'+liveId,{
-    config:{
-      presence:{
-        key:String(identity)+'-'+crypto.randomUUID()
-      }
-    }
+    config:{presence:{key:String(identity)+'-'+crypto.randomUUID()}}
   });
-
   livePresenceChannel=channel;
+
+  // IMPORTANT : tous les callbacks Presence sont enregistrés AVANT subscribe().
+  // Le spectateur utilise ce même canal pour annoncer sa présence et lire celle de l'hôte.
+  let hostAgoraUid=null;
+  let resolvePresenceSync;
+  const presenceSynced=new Promise(resolve=>{resolvePresenceSync=resolve;});
+  const syncTimeout=setTimeout(()=>resolvePresenceSync(null),7000);
 
   channel
     .on('presence',{event:'sync'},()=>{
-      console.log(
-        'Présences synchronisées côté spectateur :',
-        channel.presenceState()
-      );
+      console.log('Présences synchronisées côté spectateur :',channel.presenceState());
+      hostAgoraUid=null;
+      Object.values(channel.presenceState()).forEach(metas=>{
+        (metas||[]).forEach(item=>{
+          if(item.role==='host' && item.agora_uid!==undefined){
+            hostAgoraUid=item.agora_uid;
+          }
+        });
+      });
+      clearTimeout(syncTimeout);
+      resolvePresenceSync(hostAgoraUid);
     })
     .subscribe(async status=>{
       console.log('Connexion présence spectateur :',status);
-
       if(status==='SUBSCRIBED'){
         try{
           const {error}=await channel.track({
@@ -1241,19 +1248,20 @@ async function joinLivePresence(liveId,role='viewer'){
             role,
             joined_at:new Date().toISOString()
           });
-
           if(error)throw error;
-
           console.log('Présence spectateur enregistrée.');
         }catch(error){
           console.error('Erreur présence spectateur :',error);
         }
       }
-
-      if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
+      if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
         console.error('Canal de présence spectateur indisponible :',status);
+        clearTimeout(syncTimeout);
+        resolvePresenceSync(null);
       }
     });
+
+  return await presenceSynced;
 }
 
 async function listenLiveParticipants(liveId,hostAgoraUid){
@@ -1459,59 +1467,9 @@ async function joinLive(liveId){
     await agoraClient.setClientRole('audience');
     await agoraClient.join(tokenData.appId,tokenData.channel,tokenData.token,tokenData.uid);
 
-    // Déclarer la présence du spectateur dans le canal partagé.
-    await joinLivePresence(liveId,'viewer');
-
-    // Lire la présence du diffuseur en attendant réellement l'événement sync.
-    // L'ancien code lisait presenceState dès SUBSCRIBED, parfois avant le sync.
-    const observer=supabaseClient.channel('live-presence-'+liveId);
-    let hostAgoraUid=null;
-    try{
-      await new Promise((resolve,reject)=>{
-        let subscribed=false;
-        let synced=false;
-        let settled=false;
-        const finish=()=>{
-          if(settled || !subscribed || !synced)return;
-          settled=true;
-          const state=observer.presenceState();
-          Object.values(state).forEach(metas=>{
-            (metas||[]).forEach(item=>{
-              if(item.role==='host' && item.agora_uid!==undefined){
-                hostAgoraUid=item.agora_uid;
-              }
-            });
-          });
-          resolve();
-        };
-        const timeout=setTimeout(()=>{
-          if(settled)return;
-          settled=true;
-          // L'absence de présence ne doit pas empêcher de regarder le direct.
-          resolve();
-        },7000);
-
-        observer.on('presence',{event:'sync'},()=>{
-          synced=true;
-          finish();
-        }).subscribe(status=>{
-          if(status==='SUBSCRIBED'){
-            subscribed=true;
-            finish();
-          }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
-            if(!settled){
-              settled=true;
-              clearTimeout(timeout);
-              reject(new Error('Impossible de synchroniser la présence du diffuseur.'));
-            }
-          }
-        });
-      });
-    }finally{
-      try{await supabaseClient.removeChannel(observer);}
-      catch(error){console.warn('Fermeture canal de lecture présence :',error);}
-    }
-
+    // Un seul canal Supabase Presence par direct : il sert à la fois
+    // à déclarer le spectateur et à lire la présence du diffuseur.
+    const hostAgoraUid=await joinLivePresence(liveId,'viewer');
     currentLiveHostAgoraUid=hostAgoraUid;
     console.log('Identifiant Agora du diffuseur :',currentLiveHostAgoraUid);
 
