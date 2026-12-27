@@ -1125,7 +1125,77 @@ function getLiveVideoGrid(){
   return root;
 }
 
+
 function createLiveVideoTile(uid,label){
+  const grid=getLiveVideoGrid();
+  if(!grid)return null;
+
+  const safeUid=String(uid).replace(/[^a-zA-Z0-9_-]/g,'_');
+  const tileId='live-tile-'+safeUid;
+
+  let tile=document.getElementById(tileId);
+
+  if(tile){
+    return tile.querySelector('.live-video-screen');
+  }
+
+  tile=document.createElement('div');
+  tile.id=tileId;
+
+  const isLocalHost=String(uid)==='local-host';
+  const isRemoteHost=!!currentLiveHostAgoraUid && String(uid)==='remote-'+String(currentLiveHostAgoraUid);
+
+  tile.className='live-video-tile '+((isLocalHost||isRemoteHost)?'live-main-video':'live-small-video');
+
+  const videoBox=document.createElement('div');
+  videoBox.className='live-video-screen';
+
+  const name=document.createElement('div');
+  name.className='live-video-name';
+  name.textContent=label||'Participant';
+
+  tile.appendChild(videoBox);
+  tile.appendChild(name);
+  grid.appendChild(tile);
+
+  // AGRANDIR OU RÉDUIRE UNE VIDÉO EN LA TOUCHANT
+  tile.style.cursor='pointer';
+
+  tile.addEventListener('click',()=>{
+    if(tile.classList.contains('live-main-video')){
+      const previousId=tile.dataset.previousMainId;
+      const previousTile=previousId
+        ? document.getElementById(previousId)
+        : null;
+
+      if(previousTile){
+        tile.classList.remove('live-main-video');
+        tile.classList.add('live-small-video');
+
+        previousTile.classList.remove('live-small-video');
+        previousTile.classList.add('live-main-video');
+
+        delete tile.dataset.previousMainId;
+      }
+      return;
+    }
+
+    const currentMain=grid.querySelector('.live-main-video');
+
+    if(!currentMain)return;
+
+    tile.dataset.previousMainId=currentMain.id;
+
+    currentMain.classList.remove('live-main-video');
+    currentMain.classList.add('live-small-video');
+
+    tile.classList.remove('live-small-video');
+    tile.classList.add('live-main-video');
+  });
+
+  return videoBox;
+}
+
   const grid=getLiveVideoGrid();
   if(!grid)return null;
 
