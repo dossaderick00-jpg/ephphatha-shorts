@@ -369,137 +369,6 @@
   }
 }
 
-
-/* ===== EPHPHATHA LIVE : OPTIMISATION TELEPHONE ===== */
-
-@media screen and (max-width: 600px) {
-
-  .live-container {
-    width: 100%;
-    max-width: 100%;
-    margin: 0;
-    padding: 8px;
-    overflow-x: hidden;
-  }
-
-  .live-container h2 {
-    font-size: 20px;
-    margin: 8px 0;
-  }
-
-  .live-container > p {
-    font-size: 13px;
-    line-height: 1.4;
-  }
-
-  #liveVideoContainer {
-    width: 100%;
-    min-height: 0;
-    margin: 8px 0;
-    padding: 3px;
-    border-radius: 10px;
-  }
-
-  #liveLocalVideo.live-video-grid {
-    width: 100%;
-    min-height: 0;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-  }
-
-  .live-video-tile.live-main-video {
-    grid-column: 1 / -1;
-    grid-row: auto;
-    width: 100%;
-    min-height: 0;
-    aspect-ratio: 9 / 14;
-    max-height: 65vh;
-  }
-
-  .live-main-video .live-video-screen {
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-  }
-
-  .live-video-tile.live-small-video {
-    grid-column: auto;
-    min-height: 90px;
-    aspect-ratio: 16 / 9;
-  }
-
-  .live-video-screen {
-    min-height: 90px;
-  }
-
-  .live-video-screen video {
-    width: 100% !important;
-    height: 100% !important;
-    object-fit: contain !important;
-  }
-
-  .live-video-name {
-    bottom: 5px;
-    left: 5px;
-    padding: 5px 7px;
-    font-size: 11px;
-  }
-
-  .live-controls {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    width: 100%;
-  }
-
-  .live-controls input,
-  .live-controls select,
-  .live-controls button {
-    width: 100%;
-    min-height: 44px;
-    margin: 0;
-    font-size: 14px;
-  }
-
-  #liveList {
-    width: 100%;
-    overflow: hidden;
-  }
-
-  #liveList button {
-    min-height: 44px;
-    max-width: 100%;
-  }
-
-  #liveParticipantsPanel {
-    padding: 10px;
-    margin: 8px 0;
-  }
-
-  #liveChat {
-    width: 100%;
-    max-width: 100%;
-  }
-
-  .live-chat-messages {
-    max-height: 180px;
-    overflow-y: auto;
-  }
-
-  .live-chat-form {
-    display: flex;
-    gap: 5px;
-  }
-
-  .live-chat-form input {
-    min-width: 0;
-    flex: 1;
-  }
-
-  .live-chat-form button {
-    min-height: 42px;
-  }
-}
 </style>
 </head>
 <body>
@@ -693,8 +562,6 @@ async function toggleLiveMicrophone(){
     alert('Impossible de modifier le microphone.');
   }
 }
-
-
 async function toggleParticipantMicrophone(){
   if(!agoraClient || !selectedLiveId){
     alert('Tu dois d’abord rejoindre un direct.');
@@ -710,29 +577,42 @@ async function toggleParticipantMicrophone(){
   if(btn)btn.disabled=true;
 
   try{
-    // Si le participant est déjà intervenant, on coupe/réactive seulement son micro.
-    // Il reste connecté au direct et peut continuer à utiliser sa caméra.
-    if(participantAudioTrack){
-      participantMicEnabled=!participantMicEnabled;
-      await participantAudioTrack.setEnabled(participantMicEnabled);
-      if(btn)btn.textContent=participantMicEnabled?'🔇 COUPER MON MICRO':'🎤 RÉACTIVER MON MICRO';
-      liveStatus(participantMicEnabled
-        ? '🎤 Ton microphone est activé. Le diffuseur peut t’entendre.'
-        : '🔇 Ton microphone est coupé. Tu restes connecté au direct.');
+    // Couper son propre micro reste toujours possible.
+    if(participantAudioTrack && participantMicEnabled){
+      participantMicEnabled=false;
+      await participantAudioTrack.setEnabled(false);
+      if(btn)btn.textContent='🎤 RÉACTIVER MON MICRO';
+      liveStatus('🔇 Ton microphone est coupé. Tu restes connecté au direct.');
       return;
     }
 
+    // Avant toute activation (y compris une réactivation), vérifier à nouveau
+    // les droits dans Supabase : ne pas dépendre uniquement du canal temps réel.
     liveStatus('Vérification de ton autorisation de parole...');
     const {data:live,error}=await supabaseClient.from('live_sessions')
-      .select('id,status,speakers_allowed').eq('id',selectedLiveId).single();
+      .select('id,status,speakers_allowed')
+      .eq('id',selectedLiveId).single();
     if(error)throw error;
     if(live.status!=='live')throw new Error('Ce direct est terminé.');
-    if(live.speakers_allowed!==true)throw new Error('Le diffuseur n’a pas encore autorisé les microphones.');
+    if(live.speakers_allowed!==true)throw new Error('Le diffuseur n’a pas autorisé les microphones.');
 
-    const {data:permission,error:permissionError}=await supabaseClient.from('live_speaker_permissions')
-      .select('allowed').eq('live_id',selectedLiveId).eq('user_id',currentUser.id).maybeSingle();
+    const {data:permission,error:permissionError}=await supabaseClient
+      .from('live_speaker_permissions')
+      .select('allowed')
+      .eq('live_id',selectedLiveId)
+      .eq('user_id',currentUser.id)
+      .maybeSingle();
     if(permissionError)throw permissionError;
     if(permission?.allowed!==true)throw new Error('Le diffuseur doit d’abord t’autoriser individuellement à parler.');
+
+    // Un intervenant déjà connecté n'a qu'à réactiver sa piste.
+    if(participantAudioTrack){
+      participantMicEnabled=true;
+      await participantAudioTrack.setEnabled(true);
+      if(btn)btn.textContent='🔇 COUPER MON MICRO';
+      liveStatus('🎤 Ton microphone est activé. Le diffuseur peut t’entendre.');
+      return;
+    }
 
     liveStatus('Connexion comme intervenant...');
     const tokenData=await getLiveToken(selectedLiveId,'publisher');
@@ -743,12 +623,14 @@ async function toggleParticipantMicrophone(){
     await agoraClient.setClientRole('host');
     await agoraClient.join(tokenData.appId,tokenData.channel,tokenData.token,tokenData.uid);
 
-    // Revérifier les droits après la connexion.
+    // Contrôle de sécurité après la connexion Agora et avant l'ouverture du micro.
     const {data:latest,error:latestError}=await supabaseClient.from('live_sessions')
       .select('status,speakers_allowed').eq('id',selectedLiveId).single();
     if(latestError)throw latestError;
-    const {data:latestPermission,error:latestPermissionError}=await supabaseClient.from('live_speaker_permissions')
-      .select('allowed').eq('live_id',selectedLiveId).eq('user_id',currentUser.id).maybeSingle();
+    const {data:latestPermission,error:latestPermissionError}=await supabaseClient
+      .from('live_speaker_permissions')
+      .select('allowed').eq('live_id',selectedLiveId)
+      .eq('user_id',currentUser.id).maybeSingle();
     if(latestPermissionError)throw latestPermissionError;
     if(latest.status!=='live'||latest.speakers_allowed!==true||latestPermission?.allowed!==true){
       throw new Error('Le diffuseur vient de retirer ton autorisation.');
@@ -757,7 +639,7 @@ async function toggleParticipantMicrophone(){
     participantAudioTrack=await AgoraRTC.createMicrophoneAudioTrack({encoderConfig:'music_standard'});
     participantMicEnabled=true;
 
-    // La caméra est facultative : un problème de caméra ne bloque jamais la prise de parole.
+    // La caméra est facultative : son indisponibilité ne bloque pas la parole.
     participantVideoTrack=null;
     participantCameraEnabled=false;
     try{
@@ -791,14 +673,23 @@ async function toggleParticipantMicrophone(){
 
   }catch(error){
     console.error('Erreur microphone participant :',error);
-    try{await reconnectParticipantAsAudience();}catch(reconnectError){console.error('Retour spectateur impossible :',reconnectError);}
+    // Si l'accès a échoué après avoir quitté le rôle audience, revenir au direct
+    // comme spectateur pour ne pas laisser l'utilisateur déconnecté.
+    if(agoraClient && (!participantAudioTrack || !participantMicEnabled)){
+      try{await reconnectParticipantAsAudience();}
+      catch(reconnectError){console.error('Retour spectateur impossible :',reconnectError);}
+    }
     alert('Impossible d’activer ton microphone : '+(error.message||error));
   }finally{
-    if(btn)btn.disabled=false;
+    if(btn){
+      btn.disabled=false;
+      if(selectedLiveId && currentUser){
+        await refreshParticipantMicPermission(selectedLiveId);
+      }
+    }
   }
 }
 
-// Activer/couper la caméra d'un participant autorisé.
 async function toggleParticipantCamera(){
   const btn=document.getElementById('participantCameraBtn');
   if(!agoraClient||!participantAudioTrack){
@@ -852,41 +743,40 @@ async function toggleLiveCamera(){
 }
 
 // NETTOYER LA CONNEXION AGORA
-
 async function cleanupAgora(){
+  // Fermer d'abord les canaux Supabase pour éviter les anciennes présences
+  // et les anciennes autorisations qui continueraient à agir sur le nouveau LIVE.
+  if(livePermissionChannel){
+    try{await supabaseClient.removeChannel(livePermissionChannel);}
+    catch(error){console.warn('Fermeture canal autorisations :',error);}
+    livePermissionChannel=null;
+  }
+  if(livePresenceChannel){
+    try{await supabaseClient.removeChannel(livePresenceChannel);}
+    catch(error){console.warn('Fermeture canal présence :',error);}
+    livePresenceChannel=null;
+  }
+
   try{
     if(agoraClient){
-      try{
-        await agoraClient.unpublish();
-      }catch(error){
-        console.warn('Unpublish Agora :',error);
-      }
-
-      try{
-        await agoraClient.leave();
-      }catch(error){
-        console.warn('Leave Agora :',error);
-      }
+      try{await agoraClient.unpublish();}
+      catch(error){console.warn('Unpublish Agora :',error);}
+      try{await agoraClient.leave();}
+      catch(error){console.warn('Leave Agora :',error);}
     }
 
-    if(participantAudioTrack){
-      try{participantAudioTrack.stop();participantAudioTrack.close();}
-      catch(error){console.warn('Fermeture micro participant :',error);}
-    }
-    if(participantVideoTrack){
-      try{participantVideoTrack.stop();participantVideoTrack.close();}
-      catch(error){console.warn('Fermeture caméra participant :',error);}
-    }
+    const tracks=[...new Set([
+      ...localTracks,
+      liveAudioTrack,
+      liveVideoTrack,
+      participantAudioTrack,
+      participantVideoTrack
+    ].filter(Boolean))];
 
-    localTracks.forEach(track=>{
-      try{
-        track.stop();
-        track.close();
-      }catch(error){
-        console.warn('Fermeture piste :',error);
-      }
+    tracks.forEach(track=>{
+      try{track.stop();track.close();}
+      catch(error){console.warn('Fermeture piste :',error);}
     });
-
   }finally{
     localTracks=[];
     liveAudioTrack=null;
@@ -895,14 +785,16 @@ async function cleanupAgora(){
     participantVideoTrack=null;
     participantMicEnabled=false;
     participantCameraEnabled=false;
-    clearLiveVideoGrid();
     liveMicEnabled=true;
     liveCameraEnabled=true;
+    currentLiveHostAgoraUid=null;
+    liveParticipants=[];
+    liveParticipantPermissions={};
+    clearLiveVideoGrid();
     agoraClient=null;
   }
 }
 
-// ARRÊTER LE DIRECT EPHPHATHA
 async function stopEphphathaLive(){
   if(!isLiveHost || !currentLiveId){
     liveStatus('Aucun direct actif à arrêter.');
@@ -1444,12 +1336,10 @@ async function joinLive(liveId){
     alert('Identifiant du direct introuvable.');
     return;
   }
-
   if(isLiveHost){
     alert('Tu diffuses déjà un direct sur cet appareil.');
     return;
   }
-
   if(!window.AgoraRTC){
     alert('Agora ne se charge pas. Actualise la page et réessaie.');
     return;
@@ -1457,111 +1347,104 @@ async function joinLive(liveId){
 
   try{
     liveStatus('Connexion au direct EPHPHATHA...');
-
-    // Nettoyer une ancienne connexion spectateur.
     await cleanupAgora();
 
     const {data:live,error}=await supabaseClient
       .from('live_sessions')
       .select('id,host_id,channel,title,status,mode,speakers_allowed')
-      .eq('id',liveId)
-      .single();
-
+      .eq('id',liveId).single();
     if(error)throw error;
-
-    if(!live || live.status!=='live'){
-      throw new Error('Ce direct est terminé ou indisponible.');
-    }
+    if(!live || live.status!=='live')throw new Error('Ce direct est terminé ou indisponible.');
 
     selectedLiveId=liveId;
     isLiveHost=false;
 
-    // Récupérer le jeton Agora spectateur.
     const tokenData=await getLiveToken(liveId,'subscriber');
-
     if(tokenData.channel!==live.channel){
       throw new Error('Le canal Agora ne correspond pas à ce direct.');
     }
 
-    // Créer la connexion spectateur.
-    agoraClient=AgoraRTC.createClient({
-      mode:'live',
-      codec:'vp8'
-    });
-
+    agoraClient=AgoraRTC.createClient({mode:'live',codec:'vp8'});
     attachLiveViewerHandlers(agoraClient);
-
     await agoraClient.setClientRole('audience');
+    await agoraClient.join(tokenData.appId,tokenData.channel,tokenData.token,tokenData.uid);
 
-    await agoraClient.join(
-      tokenData.appId,
-      tokenData.channel,
-      tokenData.token,
-      tokenData.uid
-    );
+    // Déclarer la présence du spectateur dans le canal partagé.
+    await joinLivePresence(liveId,'viewer');
 
-   // Enregistrer la présence du spectateur.
-await joinLivePresence(liveId,'viewer');
+    // Lire la présence du diffuseur en attendant réellement l'événement sync.
+    // L'ancien code lisait presenceState dès SUBSCRIBED, parfois avant le sync.
+    const observer=supabaseClient.channel('live-presence-'+liveId);
+    let hostAgoraUid=null;
+    try{
+      await new Promise((resolve,reject)=>{
+        let subscribed=false;
+        let synced=false;
+        let settled=false;
+        const finish=()=>{
+          if(settled || !subscribed || !synced)return;
+          settled=true;
+          const state=observer.presenceState();
+          Object.values(state).forEach(metas=>{
+            (metas||[]).forEach(item=>{
+              if(item.role==='host' && item.agora_uid!==undefined){
+                hostAgoraUid=item.agora_uid;
+              }
+            });
+          });
+          resolve();
+        };
+        const timeout=setTimeout(()=>{
+          if(settled)return;
+          settled=true;
+          // L'absence de présence ne doit pas empêcher de regarder le direct.
+          resolve();
+        },7000);
 
-// Récupérer l'identifiant Agora du diffuseur.
-const presenceChannel=supabaseClient.channel('live-presence-'+liveId);
-
-await new Promise(resolve=>{
-  presenceChannel.subscribe(status=>{
-    if(status==='SUBSCRIBED'){
-      resolve();
+        observer.on('presence',{event:'sync'},()=>{
+          synced=true;
+          finish();
+        }).subscribe(status=>{
+          if(status==='SUBSCRIBED'){
+            subscribed=true;
+            finish();
+          }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+            if(!settled){
+              settled=true;
+              clearTimeout(timeout);
+              reject(new Error('Impossible de synchroniser la présence du diffuseur.'));
+            }
+          }
+        });
+      });
+    }finally{
+      try{await supabaseClient.removeChannel(observer);}
+      catch(error){console.warn('Fermeture canal de lecture présence :',error);}
     }
-  });
-});
 
-const presenceState=presenceChannel.presenceState();
-let hostAgoraUid=null;
+    currentLiveHostAgoraUid=hostAgoraUid;
+    console.log('Identifiant Agora du diffuseur :',currentLiveHostAgoraUid);
 
-Object.values(presenceState).forEach(metas=>{
-  (metas||[]).forEach(item=>{
-    if(item.role==='host'){
-      hostAgoraUid=item.agora_uid;
-    }
-  });
-});
-
-await supabaseClient.removeChannel(presenceChannel);
-
-console.log('Identifiant Agora du diffuseur :',hostAgoraUid); 
-currentLiveHostAgoraUid=hostAgoraUid;
-
-console.log('UID du diffuseur mémorisé :',currentLiveHostAgoraUid);
-    // Écouter les autorisations du diffuseur.
     listenLivePermission(liveId);
-
-    // Actualiser les boutons du spectateur.
     await refreshParticipantMicPermission(liveId);
 
     const status=document.getElementById('liveStatus');
-    if(status){
-      status.textContent='🟢 Connecté au direct : '+(live.title||'EPHPHATHA LIVE');
-    }
+    if(status)status.textContent='🟢 Connecté au direct : '+(live.title||'EPHPHATHA LIVE');
 
     const participantsPanel=document.getElementById('liveParticipantsPanel');
-    if(participantsPanel){
-      participantsPanel.hidden=true;
-    }
+    if(participantsPanel)participantsPanel.hidden=true;
 
     console.log('Spectateur connecté au direct Agora :',liveId);
-
   }catch(error){
     console.error('Erreur entrée dans le direct :',error);
-
-    try{
-      await cleanupAgora();
-    }catch(cleanupError){
-      console.error('Erreur nettoyage Agora :',cleanupError);
-    }
-
+    try{await cleanupAgora();}
+    catch(cleanupError){console.error('Erreur nettoyage Agora :',cleanupError);}
+    selectedLiveId=null;
     alert('Impossible de rejoindre le direct : '+(error.message||error));
     liveStatus('🔴 Connexion au direct impossible.');
   }
 }
+
 
 async function loadLiveSessions(){
   const liveList=document.getElementById('liveList');
