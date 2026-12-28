@@ -1074,8 +1074,10 @@ document.body.classList.remove('live-is-active');
 
     liveStatus('✅ Ton direct est terminé.');
 
-    await loadLiveSessions();
+await loadLiveSessions();
 
+showPage('home');
+await loadVideos();
   }catch(error){
     console.error('Erreur arrêt LIVE :',error);
     alert('Impossible d’arrêter correctement le direct : '+error.message);
