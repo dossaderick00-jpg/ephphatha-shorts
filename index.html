@@ -1034,8 +1034,8 @@ async function stopEphphathaLive(){
     currentLiveChannel=null;
     currentLiveHostAgoraUid=null;
     selectedLiveId=null;
-    isLiveHost=false;
-
+isLiveHost=false;
+document.body.classList.remove('live-is-active');
     const startBtn=document.getElementById('startLiveBtn');
     const micBtn=document.getElementById('liveMicBtn');
     const cameraBtn=document.getElementById('liveCameraBtn');
