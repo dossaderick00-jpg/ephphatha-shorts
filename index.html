@@ -1664,7 +1664,7 @@ async function joinLive(liveId){
     if(participantsPanel)participantsPanel.hidden=true;
 
     console.log('Spectateur connecté au direct Agora :',liveId);
-  }catch(error){
+  }catch(error){document.body.classList.remove('live-is-active');
     console.error('Erreur entrée dans le direct :',error);
     try{await cleanupAgora();}
     catch(cleanupError){console.error('Erreur nettoyage Agora :',cleanupError);}
@@ -1951,7 +1951,7 @@ console.log('Caméra activée :',videoTrack.getMediaStreamTrack().enabled);
 
     currentLiveId=live.id;
     currentLiveChannel=live.channel;
-    isLiveHost=true;
+    isLiveHost=true;document.body.classList.add('live-is-active');
     selectedLiveId=live.id;
   await listenLiveParticipants(live.id,tokenData.uid);const allowSpeakersBtn=document.getElementById('allowSpeakersBtn');
 const blockSpeakersBtn=document.getElementById('blockSpeakersBtn');
@@ -2000,7 +2000,7 @@ if(micBtn){
     }
 
     currentLiveId=null;
-    isLiveHost=false;
+    isLiveHost=false;document.body.classList.remove('live-is-active');
 
     liveStatus('Erreur : '+(error.message||'erreur inconnue'));
 
@@ -2631,6 +2631,48 @@ window.addEventListener('beforeunload',()=>{
 init();
 
 
+/* ===== EPHPHATHA LIVE : AGRANDISSEMENT VIDEO MOBILE ===== */
+
+@media(max-width:760px){
+
+  body.live-is-active #liveVideoContainer{
+    position:relative;
+    width:100%;
+    height:calc(100dvh - 150px);
+    min-height:450px;
+    margin:0;
+    padding:4px;
+    border-radius:0;
+    display:flex;
+    flex-direction:column;
+  }
+
+  body.live-is-active #liveLocalVideo.live-video-grid{
+    width:100%;
+    height:100%;
+    min-height:0;
+    flex:1;
+  }
+
+  body.live-is-active #liveVideoStage{
+    flex:1;
+    min-height:0;
+  }
+
+  body.live-is-active .live-video-tile.live-main-video{
+    height:100%;
+    min-height:0;
+  }
+
+  body.live-is-active .live-main-video .live-video-screen{
+    height:100%;
+    min-height:0;
+  }
+
+  body.live-is-active #liveVideoRail{
+    flex:0 0 96px;
+  }
+}
 </script>
 </body>
 </html>
