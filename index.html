@@ -1628,7 +1628,7 @@ async function joinLive(liveId){
 
     selectedLiveId=liveId;
     isLiveHost=false;
-
+startLiveComments(liveId);
     const tokenData=await getLiveToken(liveId,'subscriber');
     if(tokenData.channel!==live.channel){
       throw new Error('Le canal Agora ne correspond pas à ce direct.');
@@ -1947,7 +1947,7 @@ console.log('Caméra activée :',videoTrack.getMediaStreamTrack().enabled);
     currentLiveId=live.id;
     currentLiveChannel=live.channel;
     isLiveHost=true;document.body.classList.add('live-is-active');
-    selectedLiveId=live.id;
+    selectedLiveId=live.id;startLiveComments(live.id);
   await listenLiveParticipants(live.id,tokenData.uid);const allowSpeakersBtn=document.getElementById('allowSpeakersBtn');
 const blockSpeakersBtn=document.getElementById('blockSpeakersBtn');
 
@@ -2007,12 +2007,155 @@ if(micBtn){
   }
 }
 
+/* EPHPHATHA SHORTS - COMMENTAIRES LIVE EN TEMPS REEL */
+
+let liveCommentsChannel=null;
+let liveCommentsCurrentId=null;
+
+function displayLiveComment(comment){
+  const box=document.getElementById('liveChatMessages');
+  if(!box || !comment)return;
+
+  const item=document.createElement('div');
+  item.className='live-comment-item';
+
+  const name=document.createElement('strong');
+  name.textContent=comment.username||'Membre';
+
+  const message=document.createElement('span');
+  message.textContent=' : '+comment.message;
+
+  item.appendChild(name);
+  item.appendChild(message);
+
+  box.appendChild(item);
+  box.scrollTop=box.scrollHeight;
+}
+
+function stopLiveComments(){
+  if(liveCommentsChannel){
+    supabaseClient.removeChannel(liveCommentsChannel);
+    liveCommentsChannel=null;
+  }
+  liveCommentsCurrentId=null;
+}
+
+async function startLiveComments(liveId){
+  if(!liveId || !supabaseClient)return;
+
+  if(liveCommentsCurrentId===liveId && liveCommentsChannel)return;
+
+  stopLiveComments();
+
+  const box=document.getElementById('liveChatMessages');
+  if(!box)return;
+const chat=document.getElementById('liveChat');
+if(chat)chat.hidden=false;
+  liveCommentsCurrentId=liveId;
+  box.innerHTML='<p class="muted">Chargement des commentaires...</p>';
+
+  const {data,error}=await supabaseClient
+    .from('live_comments')
+    .select('id,username,message,created_at')
+    .eq('live_id',liveId)
+    .order('created_at',{ascending:true})
+    .limit(100);
+
+  if(error){
+    console.error('Chargement commentaires LIVE :',error);
+    box.textContent='Impossible de charger les commentaires.';
+    return;
+  }
+
+  box.innerHTML='';
+  (data||[]).forEach(displayLiveComment);
+
+  liveCommentsChannel=supabaseClient
+    .channel('live-comments-'+liveId)
+    .on(
+      'postgres_changes',
+      {
+        event:'INSERT',
+        schema:'public',
+        table:'live_comments',
+        filter:'live_id=eq.'+liveId
+      },
+      payload=>{
+        displayLiveComment(payload.new);
+      }
+    )
+    .subscribe(status=>{
+      console.log('Statut commentaires LIVE :',status);
+    });
+}
+
 
 /* Le chat LIVE reste désactivé tant qu’une table dédiée n’est pas configurée. */
-function sendLiveComment(){
+
+async function sendLiveComment(){
+  const input=document.getElementById('liveChatInput');
   const status=document.getElementById('liveChatStatus');
-  if(status)status.textContent='La discussion LIVE sera activée après la configuration de son espace de stockage.';
+  const button=input?.parentElement?.querySelector('button');
+
+  if(!input || !status)return;
+
+  const message=input.value.trim();
+
+  if(!message){
+    status.textContent='Écris un commentaire avant de l’envoyer.';
+    return;
+  }
+
+  if(message.length>500){
+    status.textContent='Ton commentaire ne doit pas dépasser 500 caractères.';
+    return;
+  }
+
+  if(!currentUser){
+    status.textContent='Connecte-toi pour commenter ce direct.';
+    showAuth('login');
+    return;
+  }
+
+  const liveId=selectedLiveId||currentLiveId;
+
+  if(!liveId){
+    status.textContent='Aucun direct sélectionné.';
+    return;
+  }
+
+  const username=
+    currentUser.user_metadata?.username||
+    currentUser.user_metadata?.full_name||
+    currentUser.email?.split('@')[0]||
+    'Membre';
+
+  if(button)button.disabled=true;
+  status.textContent='Envoi du commentaire...';
+
+  try{
+    const {error}=await supabaseClient
+      .from('live_comments')
+      .insert({
+        live_id:liveId,
+        user_id:currentUser.id,
+        username:username,
+        message:message
+      });
+
+    if(error)throw error;
+
+    input.value='';
+    status.textContent='Commentaire envoyé !';
+
+  }catch(error){
+    console.error('Erreur commentaire LIVE :',error);
+    status.textContent='Erreur : '+error.message;
+  }finally{
+    if(button)button.disabled=false;
+  }
 }
+
 
 /* CHARGEMENT DES VIDÉOS */
 
