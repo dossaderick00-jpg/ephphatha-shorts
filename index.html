@@ -169,7 +169,7 @@
 
   #liveVideoContainer{
     width:100%;
-    height:calc(100dvh - 70px);
+    height:auto;
     min-height:0;
     margin:0;
     padding:6px;
@@ -481,6 +481,20 @@
     flex-direction:column;
     align-items:stretch;
     gap:8px;
+  }  #liveVideoContainer,
+  .live-controls-area,
+  #liveChat {
+    position:relative;
+    flex-shrink:0;
+    height:auto;
+    min-height:0;
+  }
+
+  #liveVideoStage,
+  .live-video-tile.live-main-video,
+  .live-main-video .live-video-screen {
+    position:relative;
+    flex-shrink:0;
   }
   #liveVideoStage {
     width:100%;
@@ -1767,7 +1781,7 @@ async function renderOtherPage(page){
         <div id="liveVideoContainer">
           <div id="liveLocalVideo"></div>
           <p id="liveStatus">Aucun direct sélectionné.</p>
-          <div class="live-controls">
+        <div class="live-controls-area">  <div class="live-controls">
             <input type="text" id="liveTitle" placeholder="Donne un titre à ton direct" maxlength="100">
             <select id="liveMode">
               <option value="host_only">🔒 Seul le diffuseur peut parler</option>
@@ -1782,6 +1796,7 @@ async function renderOtherPage(page){
             <button id="participantCameraBtn" onclick="toggleParticipantCamera()" hidden>📷 ACTIVER MA CAMÉRA</button>
             <button id="stopLiveBtn" onclick="stopEphphathaLive()" hidden>⏹ ARRÊTER MON LIVE</button>
           </div>
+</div>
           <div id="liveChat" class="live-chat" hidden>
             <h3>💬 Discussion du direct</h3>
             <div id="liveChatMessages" class="live-chat-messages"></div>
