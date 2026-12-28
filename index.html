@@ -1024,17 +1024,36 @@ async function getLiveToken(liveId,role){
 
 
 // Installer les événements de réception sur chaque nouvelle connexion spectateur.
+
 function getLiveVideoGrid(){
   const root=document.getElementById('liveLocalVideo');
   if(!root)return null;
 
   root.classList.add('live-video-grid');
+
+  let stage=root.querySelector('#liveVideoStage');
+  let rail=root.querySelector('#liveVideoRail');
+
+  if(!stage || !rail){
+    root.innerHTML=`
+      <div id="liveVideoStage"></div>
+      <div id="liveVideoRail"></div>
+    `;
+
+    stage=root.querySelector('#liveVideoStage');
+    rail=root.querySelector('#liveVideoRail');
+  }
+
   return root;
 }
 
 function createLiveVideoTile(uid,label){
   const grid=getLiveVideoGrid();
   if(!grid)return null;
+
+  const stage=grid.querySelector('#liveVideoStage');
+  const rail=grid.querySelector('#liveVideoRail');
+  if(!stage || !rail)return null;
 
   const safeUid=String(uid).replace(/[^a-zA-Z0-9_-]/g,'_');
   const tileId='live-tile-'+safeUid;
@@ -1047,9 +1066,16 @@ function createLiveVideoTile(uid,label){
 
   tile=document.createElement('div');
   tile.id=tileId;
+
   const isLocalHost=String(uid)==='local-host';
-  const isRemoteHost=!!currentLiveHostAgoraUid && String(uid)==='remote-'+String(currentLiveHostAgoraUid);
-  tile.className='live-video-tile '+((isLocalHost||isRemoteHost)?'live-main-video':'live-small-video');
+  const isRemoteHost=
+    !!currentLiveHostAgoraUid &&
+    String(uid)==='remote-'+String(currentLiveHostAgoraUid);
+
+  const isMain=isLocalHost||isRemoteHost;
+
+  tile.className='live-video-tile '+
+    (isMain?'live-main-video':'live-small-video');
 
   const videoBox=document.createElement('div');
   videoBox.className='live-video-screen';
@@ -1060,7 +1086,29 @@ function createLiveVideoTile(uid,label){
 
   tile.appendChild(videoBox);
   tile.appendChild(name);
-  grid.appendChild(tile);
+
+  if(isMain){
+    stage.appendChild(tile);
+  }else{
+    rail.appendChild(tile);
+  }
+
+  // Toucher un petit carré pour agrandir sa vidéo.
+  tile.addEventListener('click',()=>{
+    if(tile.classList.contains('live-main-video'))return;
+
+    const currentMain=stage.querySelector('.live-video-tile');
+
+    if(currentMain){
+      currentMain.classList.remove('live-main-video');
+      currentMain.classList.add('live-small-video');
+      rail.appendChild(currentMain);
+    }
+
+    tile.classList.remove('live-small-video');
+    tile.classList.add('live-main-video');
+    stage.appendChild(tile);
+  });
 
   return videoBox;
 }
@@ -1069,13 +1117,29 @@ function removeLiveVideoTile(uid){
   const safeUid=String(uid).replace(/[^a-zA-Z0-9_-]/g,'_');
   const tile=document.getElementById('live-tile-'+safeUid);
 
-  if(tile)tile.remove();
+  if(!tile)return;
+
+  const wasMain=tile.classList.contains('live-main-video');
+  tile.remove();
+
+  if(wasMain){
+    const rail=document.getElementById('liveVideoRail');
+    const stage=document.getElementById('liveVideoStage');
+    const next=rail?.querySelector('.live-video-tile');
+
+    if(next && stage){
+      next.classList.remove('live-small-video');
+      next.classList.add('live-main-video');
+      stage.appendChild(next);
+    }
+  }
 }
 
 function clearLiveVideoGrid(){
   const root=document.getElementById('liveLocalVideo');
   if(root)root.innerHTML='';
 }
+
 function attachLiveViewerHandlers(client){
 
   client.on('user-published',async(user,mediaType)=>{
