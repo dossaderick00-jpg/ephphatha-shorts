@@ -7,92 +7,125 @@
 <title>EPHPHATHA SHORTS</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}header{height:65px;background:#111;border-bottom:1px solid #292929;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:10}.logo{font-size:21px;font-weight:900;color:#ff303b;letter-spacing:1px}.logo span{color:white}header button,.action{background:none;color:white;border:0;cursor:pointer;font-size:15px}.layout{display:grid;grid-template-columns:220px 1fr 260px;max-width:1250px;margin:auto;gap:20px;padding:20px}nav{position:sticky;top:85px;height:max-content}nav button{display:block;width:100%;text-align:left;padding:16px;border:0;border-radius:10px;background:none;color:white;font-size:16px;cursor:pointer}nav button:hover,nav button.active{background:#292929;color:#ff454f}main{min-width:0}h2{font-size:20px}.feed{max-width:520px;height:calc(100vh - 110px);margin:auto;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior-y:contain}.feed::-webkit-scrollbar{display:none}.video-card{height:650px;min-height:500px;background:#000;border:0;border-radius:8px;overflow:hidden;position:relative;margin:0 0 8px;scroll-snap-align:start;scroll-snap-stop:always}.video-card video{display:block;width:100%;height:100%;object-fit:contain;background:#000}.video-placeholder{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#aaa;text-align:center;padding:25px}.video-placeholder strong{font-size:27px;color:white}.video-placeholder p{line-height:1.6}.video-info{position:absolute;bottom:0;left:0;right:70px;padding:65px 15px 22px;background:linear-gradient(to top,rgba(0,0,0,.95),rgba(0,0,0,.55),transparent);pointer-events:none;z-index:3}.video-info h3{margin:0 0 10px;font-size:17px;font-weight:bold;color:#fff;text-shadow:0 2px 5px #000}.video-info p{font-size:14px;line-height:1.5;margin:0;overflow-wrap:anywhere;color:#fff;text-shadow:0 1px 4px #000}.video-info .view-count{font-size:12px;margin-top:8px;color:#ddd}.actions{position:absolute;right:12px;bottom:100px;display:flex;flex-direction:column;align-items:center;gap:24px;z-index:5}.action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:28px;color:white;background:transparent;border:0;cursor:pointer;text-shadow:0 2px 5px #000}.action small{font-size:11px;font-weight:bold}.action.liked{color:#ff3548}.right-panel{position:sticky;top:85px;height:max-content}.panel{background:#171717;padding:17px;border-radius:13px;margin-bottom:15px}.panel h3{margin-top:0}.ad{border:1px dashed #777;border-radius:9px;text-align:center;padding:28px 10px;color:#aaa;font-size:13px}.primary{background:#ff303b;color:white;border:0;border-radius:8px;padding:12px 17px;cursor:pointer;font-weight:bold}.secondary{background:#292929;color:white;border:1px solid #444;border-radius:8px;padding:10px 14px;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}input,textarea{background:#222;color:white;border:1px solid #444;padding:12px;border-radius:8px;width:100%;margin:8px 0}textarea{min-height:90px;resize:vertical}#uploadPage,#otherPage,#authPanel{display:none;max-width:520px;margin:25px auto;background:#171717;padding:22px;border-radius:13px}.muted{color:#aaa;font-size:13px;line-height:1.5}.status{padding:10px;border-radius:8px;background:#222;color:#ddd;font-size:13px;margin:10px 0}footer{text-align:center;color:#777;padding:25px;font-size:12px}
-.live-container{width:100%;max-width:850px;margin:20px auto;padding:20px;color:white;background:#151515;border-radius:15px}.live-container h2{color:#ff3030;text-align:center}#liveVideoContainer{width:100%;min-height:280px;margin:20px 0;background:#000;border-radius:12px;overflow:hidden;text-align:center;position:relative}#liveLocalVideo{width:100%;min-height:260px;max-height:500px;object-fit:contain}#liveLocalVideo video{width:100%;max-height:500px;object-fit:contain}
 
 
-/* ===== EPHPHATHA LIVE : NOUVELLE DISPOSITION ===== */
+/* =========================================
+   EPHPHATHA LIVE — DISPOSITION MODÈLE 3
+   DIFFUSEUR EN GRAND + PARTICIPANTS EN BAS
+========================================= */
 
+.live-container{
+  width:100%;
+  max-width:850px;
+  margin:20px auto;
+  padding:20px;
+  color:white;
+  background:#151515;
+  border-radius:15px;
+}
+
+.live-container h2{
+  color:#ff3030;
+  text-align:center;
+}
 
 #liveVideoContainer{
   width:100%;
   min-height:300px;
   margin:20px 0;
   padding:10px;
-  background:#000;
-  border-radius:12px;
+  background:#050505;
+  border:1px solid #292929;
+  border-radius:14px;
   overflow:hidden;
   position:relative;
+  text-align:left;
 }
 
+/* CONTENEUR DES VIDÉOS */
 #liveLocalVideo.live-video-grid{
   width:100%;
-  min-height:300px;
+  min-height:0;
   display:flex;
   flex-direction:column;
   gap:10px;
-  background:#000;
+  background:#050505;
 }
 
+/* GRANDE VIDÉO PRINCIPALE */
 #liveVideoStage{
   width:100%;
-  min-height:300px;
-  flex:1 1 auto;
+  height:clamp(280px,45vw,520px);
+  min-height:280px;
   display:flex;
-  justify-content:center;
+  flex:0 0 auto;
   align-items:stretch;
+  justify-content:center;
+  overflow:hidden;
   background:#000;
-  overflow:hidden;
-}
-
-#liveVideoRail{
-  width:100%;
-  min-height:110px;
-  display:flex;
-  flex-direction:row;
-  gap:8px;
-  overflow-x:auto;
-  overflow-y:hidden;
-  align-items:center;
-  padding:4px;
-  background:#080808;
-}
-
-.live-video-tile{
-  position:relative;
-  min-width:0;
-  overflow:hidden;
-  background:#111;
-  border:1px solid #444;
-  border-radius:10px;
-  cursor:pointer;
+  border-radius:12px;
 }
 
 .live-video-tile.live-main-video{
+  position:relative;
   width:100%;
   height:100%;
-  min-height:300px;
+  min-width:0;
+  min-height:280px;
   flex:1 1 auto;
+  overflow:hidden;
+  background:#111;
   border:2px solid #d6a62e;
+  border-radius:12px;
 }
 
+/* PARTICIPANTS EN BAS */
+#liveVideoRail{
+  width:100%;
+  min-height:120px;
+  display:flex;
+  flex:0 0 auto;
+  flex-direction:row;
+  align-items:center;
+  justify-content:flex-start;
+  gap:10px;
+  padding:6px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  background:#101010;
+  border-radius:10px;
+  scrollbar-width:thin;
+  scrollbar-color:#d6a62e #222;
+}
+
+/* PETITES FENÊTRES */
 .live-video-tile.live-small-video{
-  width:100px;
-  height:100px;
-  min-width:100px;
-  min-height:100px;
-  flex:0 0 100px;
+  position:relative;
+  width:160px;
+  height:110px;
+  min-width:160px;
+  min-height:110px;
+  flex:0 0 160px;
+  overflow:hidden;
+  background:#111;
+  border:1px solid #555;
+  border-radius:9px;
+  cursor:pointer;
 }
 
+/* VIDÉOS AGORA */
 .live-video-screen{
   width:100%;
   height:100%;
   min-height:100px;
-  background:#000;
   overflow:hidden;
+  background:#000;
 }
 
 .live-main-video .live-video-screen{
-  min-height:300px;
+  width:100%;
+  height:100%;
+  min-height:280px;
 }
 
 .live-video-screen video{
@@ -103,18 +136,86 @@
   background:#000;
 }
 
+/* NOMS DES PARTICIPANTS */
 .live-video-name{
   position:absolute;
   bottom:8px;
   left:8px;
   z-index:5;
+  max-width:85%;
   padding:7px 10px;
-  color:#fff;
+  color:white;
   background:rgba(0,0,0,.75);
   border-radius:6px;
   font-size:12px;
   pointer-events:none;
 }
+
+.live-video-tile.live-small-video:hover{
+  border:2px solid #d6a62e;
+}
+
+/* =========================================
+   AFFICHAGE SUR TÉLÉPHONE
+========================================= */
+
+@media(max-width:760px){
+
+  .live-container{
+    padding:10px;
+    margin:8px auto;
+  }
+
+  #liveVideoContainer{
+    width:100%;
+    height:calc(100dvh - 70px);
+    min-height:0;
+    margin:0;
+    padding:6px;
+    border-radius:0;
+    display:flex;
+    flex-direction:column;
+  }
+
+  #liveLocalVideo.live-video-grid{
+    width:100%;
+    height:100%;
+    min-height:0;
+    flex:1;
+    gap:8px;
+  }
+
+  #liveVideoStage{
+    height:auto;
+    min-height:230px;
+    flex:1 1 auto;
+  }
+
+  .live-video-tile.live-main-video{
+    min-height:230px;
+  }
+
+  .live-main-video .live-video-screen{
+    min-height:230px;
+  }
+
+  #liveVideoRail{
+    min-height:100px;
+    max-height:110px;
+    flex:0 0 100px;
+    gap:8px;
+  }
+
+  .live-video-tile.live-small-video{
+    width:125px;
+    height:90px;
+    min-width:125px;
+    min-height:90px;
+    flex:0 0 125px;
+  }
+}
+
+
 /* CORRECTION AFFICHAGE EPHPHATHA SHORTS */
 @media (min-width:761px) and (max-width:1000px){
   .layout{
@@ -136,113 +237,6 @@
     width:100%;
     max-width:520px;
     margin:auto;
-  }
-}
-@media(max-width:760px){
-
-  #liveVideoContainer{
-    width:100%;
-    height:calc(100dvh - 70px);
-    min-height:0;
-    margin:0;
-    padding:5px;
-    border-radius:0;
-    display:flex;
-    flex-direction:column;
-  }
-
-  #liveLocalVideo.live-video-grid{
-    width:100%;
-    height:100%;
-    min-height:0;
-    flex:1;
-    gap:6px;
-  }
-
-  #liveVideoStage{
-    width:100%;
-    min-height:0;
-    flex:1 1 auto;
-  }
-
-  .live-video-tile.live-main-video{
-    width:100%;
-    height:100%;
-    min-height:0;
-    border-radius:10px;
-  }
-
-  .live-main-video .live-video-screen{
-    width:100%;
-    height:100%;
-    min-height:0;
-  }
-
-  .live-video-tile.live-small-video{
-    width:88px;
-    height:88px;
-    min-width:88px;
-    min-height:88px;
-    flex:0 0 88px;
-  }
-
-  #liveVideoRail{
-    min-height:96px;
-    max-height:105px;
-    flex:0 0 96px;
-    justify-content:flex-start;
-  }
-
-  .live-video-screen video{
-    object-fit:cover!important;
-  }
-}
-
-/* ===== DISPOSITION SUR TÉLÉPHONE ===== */
-
-@media(max-width:760px){
-
-  #liveVideoContainer{
-    min-height:calc(100dvh - 90px);
-    margin:0;
-    padding:6px;
-    border-radius:0;
-  }
-
-  #liveLocalVideo.live-video-grid{
-    width:100%;
-    height:calc(100dvh - 230px);
-    min-height:350px;
-    display:grid;
-    grid-template-columns:repeat(auto-fill,minmax(100px,1fr));
-    grid-auto-rows:105px;
-    gap:8px;
-  }
-
-  .live-video-tile.live-main-video{
-    grid-column:1 / -1;
-    grid-row:1;
-    min-height:0;
-    height:100%;
-    aspect-ratio:auto;
-  }
-
-  .live-main-video .live-video-screen{
-    height:100%;
-    min-height:0;
-  }
-
-  .live-video-tile.live-small-video{
-    grid-column:auto;
-    grid-row:auto;
-    width:100%;
-    height:105px;
-    min-height:105px;
-    aspect-ratio:1/1;
-  }
-
-  .live-video-screen video{
-    object-fit:cover!important;
   }
 }
 
