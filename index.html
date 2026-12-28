@@ -778,7 +778,18 @@ async function toggleParticipantMicrophone(){
     attachLiveViewerHandlers(agoraClient);
     await agoraClient.setClientRole('host');
     await agoraClient.join(tokenData.appId,tokenData.channel,tokenData.token,tokenData.uid);
+// Mettre à jour l'identité Agora du participant dans Presence.
+if(livePresenceChannel){
+  const {error:presenceError}=await livePresenceChannel.track({
+    user_id:currentUser.id,
+    username:liveDisplayName(),
+    role:'viewer',
+    agora_uid:tokenData.uid,
+    joined_at:new Date().toISOString()
+  });
 
+  if(presenceError)throw presenceError;
+}
     // Contrôle de sécurité après la connexion Agora et avant l'ouverture du micro.
     const {data:latest,error:latestError}=await supabaseClient.from('live_sessions')
       .select('status,speakers_allowed').eq('id',selectedLiveId).single();
@@ -1190,10 +1201,10 @@ function attachLiveViewerHandlers(client){
 
       // RÉCEPTION DE LA VIDÉO
       if(mediaType==='video' && user.videoTrack){
-        const videoBox=createLiveVideoTile(
-          'remote-'+user.uid,
-          'Participant '+user.uid
-        );
+       const videoBox=createLiveVideoTile(
+  'remote-'+user.uid,
+  getLiveNameFromAgoraUid(user.uid)
+);
 
         if(videoBox){
           user.videoTrack.play(videoBox);
@@ -1244,7 +1255,18 @@ async function reconnectParticipantAsAudience(){
     attachLiveViewerHandlers(agoraClient);
     await agoraClient.setClientRole('audience');
     await agoraClient.join(tokenData.appId,tokenData.channel,tokenData.token,tokenData.uid);
+// Actualiser le nom et le nouvel UID Agora dans Presence.
+if(livePresenceChannel){
+  const {error:presenceError}=await livePresenceChannel.track({
+    user_id:currentUser?.id||null,
+    username:liveDisplayName(),
+    role:'viewer',
+    agora_uid:tokenData.uid,
+    joined_at:new Date().toISOString()
+  });
 
+  if(presenceError)throw presenceError;
+}
     const micBtn=document.getElementById('participantMicBtn');
     if(micBtn){
       micBtn.hidden=false;
@@ -1335,9 +1357,26 @@ function liveDisplayName(){
   return currentUser?.user_metadata?.username||currentUser?.user_metadata?.full_name||
     currentUser?.user_metadata?.name||currentUser?.email?.split('@')[0]||'Spectateur';
 }
+function getLiveNameFromAgoraUid(uid){
+  if(!livePresenceChannel)return 'Spectateur';
 
+  const state=livePresenceChannel.presenceState();
 
-async function joinLivePresence(liveId,role='viewer'){
+  for(const metas of Object.values(state)){
+    for(const item of metas||[]){
+      if(
+        item.agora_uid!==undefined &&
+        String(item.agora_uid)===String(uid)
+      ){
+        return item.username||'Spectateur';
+      }
+    }
+  }
+
+  return 'Spectateur';
+}
+
+async function joinLivePresence(liveId,role='viewer',agoraUid=null){
   if(livePresenceChannel){
     await supabaseClient.removeChannel(livePresenceChannel);
     livePresenceChannel=null;
@@ -1374,12 +1413,13 @@ async function joinLivePresence(liveId,role='viewer'){
       console.log('Connexion présence spectateur :',status);
       if(status==='SUBSCRIBED'){
         try{
-          const {error}=await channel.track({
-            user_id:currentUser?.id||null,
-            username:liveDisplayName(),
-            role,
-            joined_at:new Date().toISOString()
-          });
+         const {error}=await channel.track({
+  user_id:currentUser?.id||null,
+  username:liveDisplayName(),
+  role,
+  agora_uid:agoraUid,
+  joined_at:new Date().toISOString()
+});
           if(error)throw error;
           console.log('Présence spectateur enregistrée.');
         }catch(error){
@@ -1601,7 +1641,11 @@ async function joinLive(liveId){
 
     // Un seul canal Supabase Presence par direct : il sert à la fois
     // à déclarer le spectateur et à lire la présence du diffuseur.
-    const hostAgoraUid=await joinLivePresence(liveId,'viewer');
+   const hostAgoraUid=await joinLivePresence(
+  liveId,
+  'viewer',
+  tokenData.uid
+);
     currentLiveHostAgoraUid=hostAgoraUid;
     console.log('Identifiant Agora du diffuseur :',currentLiveHostAgoraUid);
 
