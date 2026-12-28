@@ -240,77 +240,6 @@
   }
 }
 
-/* ===== EPHPHATHA LIVE : ECRAN ADAPTE AUX SPECTATEURS ===== */
-
-#liveVideoContainer {
-  width: 100%;
-  min-height: 0;
-  margin: 8px 0;
-  padding: 6px;
-  background: #000;
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-#liveLocalVideo.live-video-grid {
-  width: 100%;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 180px;
-  gap: 8px;
-  align-items: start;
-}
-
-.live-video-tile.live-main-video {
-  grid-column: 1;
-  grid-row: 1 / span 10;
-  min-height: 300px;
-  aspect-ratio: 16 / 9;
-}
-
-.live-video-tile.live-small-video {
-  grid-column: 2;
-  min-height: 100px;
-  aspect-ratio: 16 / 9;
-}
-
-.live-video-screen {
-  width: 100%;
-  height: 100%;
-  min-height: 100px;
-  background: #000;
-  overflow: hidden;
-}
-
-.live-video-screen video {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: contain !important;
-}
-
-@media (max-width: 600px) {
-  #liveVideoContainer {
-    margin: 4px 0;
-    padding: 3px;
-  }
-
-  #liveLocalVideo.live-video-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 5px;
-  }
-
-  .live-video-tile.live-main-video {
-    grid-column: 1 / -1;
-    grid-row: auto;
-    min-height: 220px;
-  }
-
-  .live-video-tile.live-small-video {
-    grid-column: auto;
-    min-height: 100px;
-  }
-}
-
 /* ===== EPHPHATHA LIVE : COMMANDES ET DISCUSSION ===== */
 
 .live-controls {
@@ -464,46 +393,6 @@
   }
 }
 
-/* ===== EPHPHATHA LIVE : VIDEO PRIORITAIRE ===== */
-
-#liveVideoContainer #liveLocalVideo {
-  width: 100%;
-  min-height: 0;
-  max-height: none;
-}
-
-#liveVideoContainer .live-video-tile.live-main-video {
-  min-height: 0;
-  aspect-ratio: 16 / 9;
-}
-
-#liveVideoContainer .live-main-video .live-video-screen {
-  min-height: 0;
-  aspect-ratio: 16 / 9;
-}
-
-#liveVideoContainer .live-video-tile.live-small-video {
-  min-height: 90px;
-}
-
-@media (max-width: 600px) {
-  #liveVideoContainer .live-video-tile.live-main-video {
-    min-height: 240px;
-    aspect-ratio: 9 / 12;
-  }
-
-  #liveVideoContainer .live-main-video .live-video-screen {
-    min-height: 240px;
-    aspect-ratio: 9 / 12;
-  }
-
-  #liveVideoContainer .live-video-tile.live-small-video {
-    min-height: 100px;
-  }
-}
-
-
-
 /* ===== CORRECTION RESPONSIVE MOBILE : PAGE LIVE SPECTATEUR ===== */
 @media (max-width: 760px) {
   html, body { width:100%; max-width:100%; overflow-x:hidden; }
@@ -551,16 +440,59 @@
     width:100%; max-width:100%; min-width:0;
   }
   #liveLocalVideo.live-video-grid {
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-    gap:5px;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:8px;
   }
-  .live-video-tile, .live-video-screen { min-width:0; max-width:100%; }
+  #liveVideoStage {
+    width:100%;
+    min-width:0;
+    min-height:230px;
+    height:auto;
+    flex:1 1 auto;
+  }
+  .live-video-tile, .live-video-screen {
+    min-width:0;
+    max-width:100%;
+  }
   .live-video-tile.live-main-video {
-    grid-column:1 / -1; min-height:0; aspect-ratio:9 / 12;
+    width:100%;
+    min-height:230px;
+    height:100%;
+    aspect-ratio:auto;
   }
-  .live-main-video .live-video-screen { min-height:0; aspect-ratio:9 / 12; }
-  .live-video-tile.live-small-video { grid-column:auto; min-height:0; }
-  .live-video-screen video { display:block; max-width:100%; }
+  .live-main-video .live-video-screen {
+    width:100%;
+    min-height:230px;
+    height:100%;
+    aspect-ratio:auto;
+  }
+  #liveVideoRail {
+    display:flex;
+    flex-direction:row;
+    flex:0 0 100px;
+    width:100%;
+    min-height:100px;
+    max-height:110px;
+    gap:8px;
+    overflow-x:auto;
+    overflow-y:hidden;
+  }
+  .live-video-tile.live-small-video {
+    grid-column:auto;
+    width:125px;
+    min-width:125px;
+    max-width:none;
+    height:90px;
+    min-height:90px;
+    flex:0 0 125px;
+    aspect-ratio:auto;
+  }
+  .live-video-screen video {
+    display:block;
+    max-width:100%;
+  }
   #liveStatus { font-size:12px; padding:4px; }
   .live-controls {
     display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
