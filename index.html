@@ -393,7 +393,43 @@
     max-height: 110px;
   }
 }
+/* EPHPHATHA LIVE : DISCUSSION SANS MASQUER LES COMMANDES */
 
+#liveChat {
+  position: relative;
+  width: 100%;
+  max-height: 190px;
+  overflow: hidden;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+#liveChatMessages {
+  max-height: 90px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+
+#liveVideoContainer .live-controls {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  #liveChat {
+    max-height: 155px;
+  }
+
+  #liveChatMessages {
+    max-height: 65px;
+  }
+
+  #liveVideoContainer .live-controls {
+    gap: 8px;
+  }
+}
 /* ===== CORRECTION RESPONSIVE MOBILE : PAGE LIVE SPECTATEUR ===== */
 @media (max-width: 760px) {
   html, body { width:100%; max-width:100%; overflow-x:hidden; }
