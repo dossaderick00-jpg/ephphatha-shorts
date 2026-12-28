@@ -115,7 +115,29 @@
   font-size:12px;
   pointer-events:none;
 }
+/* CORRECTION AFFICHAGE EPHPHATHA SHORTS */
+@media (min-width:761px) and (max-width:1000px){
+  .layout{
+    grid-template-columns:180px minmax(0,1fr);
+    gap:12px;
+    padding:12px;
+  }
 
+  .right-panel{
+    display:none;
+  }
+
+  #home{
+    width:100%;
+    min-width:0;
+  }
+
+  .feed{
+    width:100%;
+    max-width:520px;
+    margin:auto;
+  }
+}
 @media(max-width:760px){
 
   #liveVideoContainer{
