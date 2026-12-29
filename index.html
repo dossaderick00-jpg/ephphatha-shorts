@@ -1996,7 +1996,9 @@ console.log('Caméra activée :',videoTrack.getMediaStreamTrack().enabled);
 
     // Publier le son ET l'image
     await agoraClient.publish([audioTrack,videoTrack]);liveStatus('🔴 EPHPHATHA LIVE EST EN DIRECT !');
-
+console.log('Pistes publiées :', agoraClient.localTracks);
+console.log('Vidéo publiée :', agoraClient.localTracks.includes(videoTrack));
+console.log('Caméra active :', videoTrack.getMediaStreamTrack().enabled);
     currentLiveId=live.id;
     currentLiveChannel=live.channel;
     isLiveHost=true;document.body.classList.add('live-is-active');
