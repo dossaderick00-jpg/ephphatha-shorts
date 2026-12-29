@@ -1986,7 +1986,9 @@ if(hostTile){
 }
 
 // Afficher la caméra du diffuseur.
+await videoTrack.setEnabled(true);
 videoTrack.play(videoBox);
+console.log('État caméra :', videoTrack.getMediaStreamTrack().readyState);
 
 console.log('Caméra du diffuseur affichée.');
 console.log('Caméra Agora :',videoTrack.getMediaStreamTrack().readyState);
