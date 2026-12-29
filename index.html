@@ -1257,9 +1257,7 @@ function attachLiveViewerHandlers(client){
 );
 
         if(videoBox){
-          user.videoTrack.play(videoBox)setTimeout(()=>{
-  console.log('VIDÉO LOCALE :',videoBox.querySelector('video'));
-},2000);;console.log('Piste vidéo :', videoTrack);
+          user.videoTrack.play(videoBox);console.log('Piste vidéo :', videoTrack);
 console.log('État caméra :', videoTrack.getMediaStreamTrack().readyState);
 console.log('Caméra activée :', videoTrack.getMediaStreamTrack().enabled);
 console.log('Élément vidéo :', videoBox.querySelector('video'));
