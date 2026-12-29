@@ -1257,7 +1257,10 @@ function attachLiveViewerHandlers(client){
 );
 
         if(videoBox){
-          user.videoTrack.play(videoBox);
+          user.videoTrack.play(videoBox);console.log('Piste vidéo :', videoTrack);
+console.log('État caméra :', videoTrack.getMediaStreamTrack().readyState);
+console.log('Caméra activée :', videoTrack.getMediaStreamTrack().enabled);
+console.log('Élément vidéo :', videoBox.querySelector('video'));
           console.log('📹 Vidéo reçue :',user.uid);
         }
       }
